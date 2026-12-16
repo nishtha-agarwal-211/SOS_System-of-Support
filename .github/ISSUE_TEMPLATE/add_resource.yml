@@ -1,0 +1,86 @@
+name: Add or Update Community Resource
+description: Suggest a new food, shelter, medical, legal, or NGO resource (or report outdated info)
+title: "[Resource]: "
+labels: ["resource-data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help keep SOS accurate! Please only submit publicly listed or official institutional/NGO details.
+  - type: dropdown
+    id: action
+    attributes:
+      label: Request Type
+      options:
+        - Add new resource
+        - Update existing resource
+        - Report closed / outdated resource
+    validations:
+      required: true
+  - type: dropdown
+    id: city
+    attributes:
+      label: City
+      options:
+        - Mumbai
+        - Delhi
+        - Pune
+        - Bangalore
+        - Chennai
+        - Hyderabad
+        - Kolkata
+        - Other (mention in details)
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - food
+        - shelter
+        - hospital
+        - phc
+        - police
+        - education
+        - ngo
+        - volunteer
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Resource Name
+    validations:
+      required: true
+  - type: input
+    id: address
+    attributes:
+      label: Address
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Official / Helpline Phone
+    validations:
+      required: true
+  - type: input
+    id: hours
+    attributes:
+      label: Operating Hours
+      placeholder: "e.g., 24/7 or 08:00-20:00"
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Languages Supported
+      placeholder: "e.g., Hindi, English, Marathi"
+  - type: textarea
+    id: details
+    attributes:
+      label: Services, Eligibility & Verification Source
+      description: What services are offered, who is eligible, and how was this verified?
+    validations:
+      required: true

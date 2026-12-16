@@ -10,6 +10,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite_7-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev)
 [![PWA](https://img.shields.io/badge/PWA-Offline--First-06d6a0?style=flat)](https://web.dev/progressive-web-apps/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat)](LICENSE)
 
 </div>
 
@@ -131,8 +132,8 @@ screenshots/
 ## ▶️ Running Locally
 
 ```bash
-git clone https://github.com/nishtha-agarwal-211/SOS-System-of-Support-
-cd SOS-System-of-Support-
+git clone https://github.com/nishtha-agarwal-211/SOS_System-of-Support.git
+cd SOS_System-of-Support
 nvm use          # switch to Node 20
 npm install
 npm run dev      # → http://localhost:5173
@@ -207,6 +208,20 @@ This project was submitted under the **DevForge Hackathon** track.
 **Problem Statement:** How do we give marginalised communities — people without smartphones, stable internet, or technical literacy — reliable access to the resources that could save their lives?
 
 **Our Answer:** A terminal-aesthetic, offline-first PWA that treats connection-free access as a first-class requirement, not an afterthought.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome — whether it's adding or verifying community resources, improving accessibility, or fixing bugs.
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting started.
+
+---
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 

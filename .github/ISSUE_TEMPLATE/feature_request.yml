@@ -1,0 +1,24 @@
+name: Feature Request
+description: Suggest an improvement, new city, or accessibility feature
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the user need, especially for low-connectivity or emergency contexts.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How should it work?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Additional context
+      description: Any mockups, references, or constraints to keep in mind.

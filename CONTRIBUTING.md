@@ -1,0 +1,75 @@
+# Contributing to SOS: System of Support
+
+Thank you for helping make **SOS: System of Support** better! Because this project serves people looking for urgent food, shelter, medical, legal, and community help, accuracy, accessibility, and offline-first reliability matter most.
+
+Please also read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
+
+---
+
+## 🛠️ Local Development Setup
+
+**Prerequisites:**
+- Node.js **20+** (`.nvmrc` is included — run `nvm use`)
+- `npm`
+
+```bash
+git clone https://github.com/nishtha-agarwal-211/SOS_System-of-Support.git
+cd SOS_System-of-Support
+nvm use
+npm install
+npm run dev
+```
+
+Before opening a pull request, make sure linting and the production build pass:
+
+```bash
+npm run lint
+npm run build
+```
+
+---
+
+## 📍 Adding or Updating Community Resources
+
+All resource entries live in `src/data/resources.ts`.
+
+### Supported Cities
+`Mumbai` | `Delhi` | `Pune` | `Bangalore` | `Chennai` | `Hyderabad` | `Kolkata`
+
+### Resource Categories (`type`)
+- `food` — Food centres & community kitchens
+- `shelter` — Emergency shelters & night refuges
+- `hospital` — Hospitals, clinics & urgent care
+- `phc` — Primary Health Centres
+- `police` — Police, helplines & emergency response
+- `education` — Education & skill-building resources
+- `ngo` — NGOs & community support
+- `volunteer` — Volunteer opportunities
+
+### Data Quality Guidelines
+1. **Verify details** — Confirm phone numbers, addresses, operating hours, and eligibility before submitting.
+2. **Use ISO dates** — Set `last_updated` to `YYYY-MM-DD` for when the entry was last verified.
+3. **No private personal data** — Only include public/official helplines, institutional addresses, or publicly listed coordinator contacts.
+4. **Keep it concise** — Use `micro_guide` for short, practical arrival tips (e.g., token timings or documents to carry).
+5. **Mark urgent help** — Set `is_emergency: true` only for 24/7 or critical emergency services.
+
+If you don't want to edit code directly, you can submit a resource using the **"Add or Update Community Resource"** GitHub issue template.
+
+---
+
+## 🔀 Pull Request Guidelines
+
+1. Fork the repository and create a branch from `main` (e.g., `feat/add-pune-shelters` or `fix/keyboard-nav`).
+2. Keep changes focused and well-scoped.
+3. Preserve the project's core principles:
+   - **Offline-first:** Do not introduce runtime dependencies on external APIs for core resource lookup.
+   - **Privacy-first:** Do not add analytics, trackers, or third-party data collection.
+   - **Keyboard & low-bandwidth friendly:** Ensure UI changes remain keyboard-navigable and lightweight.
+4. Run `npm run lint` and `npm run build` locally.
+5. Open a Pull Request using the PR template and describe what you changed and why.
+
+---
+
+## 📄 License
+
+By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).

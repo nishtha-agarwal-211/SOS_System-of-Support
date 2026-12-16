@@ -2,8 +2,25 @@
   "name": "sos-system-of-support",
   "description": "Offline-first community resource finder for food, shelter, hospitals, and emergency help across Indian cities.",
   "version": "1.0.0",
-  "private": true,
-  "homepage": "https://github.com/nishtha-agarwal-211/SOS-System-of-Support-",
+  "license": "MIT",
+  "homepage": "https://github.com/nishtha-agarwal-211/SOS_System-of-Support",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nishtha-agarwal-211/SOS_System-of-Support.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nishtha-agarwal-211/SOS_System-of-Support/issues"
+  },
+  "keywords": [
+    "pwa",
+    "offline-first",
+    "community-resources",
+    "emergency",
+    "india",
+    "open-source",
+    "react",
+    "typescript"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",

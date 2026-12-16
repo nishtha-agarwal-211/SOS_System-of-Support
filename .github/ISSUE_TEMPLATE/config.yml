@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability
+    url: https://github.com/nishtha-agarwal-211/SOS_System-of-Support/security/advisories/new
+    about: Please report security vulnerabilities privately rather than opening a public issue.
