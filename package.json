@@ -26,7 +26,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "tsc --outDir node_modules/.tmp/test-dist --module commonjs --moduleResolution node --target es2022 --skipLibCheck src/data/resources.ts && node --test tests/resources.test.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

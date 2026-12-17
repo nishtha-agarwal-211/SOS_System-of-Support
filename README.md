@@ -8,6 +8,7 @@
 
 **[🌐 Live Demo → sos-system-of-support.vercel.app](https://sos-system-of-support.vercel.app)**
 
+[![CI](https://github.com/nishtha-agarwal-211/SOS_System-of-Support/actions/workflows/ci.yml/badge.svg)](https://github.com/nishtha-agarwal-211/SOS_System-of-Support/actions/workflows/ci.yml)
 [![React](https://img.shields.io/badge/React_19-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite_7-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev)
