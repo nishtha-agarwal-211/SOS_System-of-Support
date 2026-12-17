@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 interface TypewriterProps {
     text?: string;
@@ -11,21 +11,24 @@ interface TypewriterProps {
 export const Typewriter = ({ text, lines, speed = 20, onComplete, className }: TypewriterProps) => {
     const [displayedText, setDisplayedText] = useState('');
     const [displayedLines, setDisplayedLines] = useState<string[]>([]);
+    const onCompleteRef = useRef(onComplete);
+    onCompleteRef.current = onComplete;
 
-    // Determine content source
-    const content = lines || (text ? [text] : []);
     const isMultiLine = !!lines;
 
     useEffect(() => {
+        const content = lines || (text ? [text] : []);
+        const multiLine = !!lines;
         if (!content.length) return;
 
         let charIndex = 0;
         let lineIndex = 0;
         let currentString = '';
+        let timeoutId: ReturnType<typeof setTimeout>;
 
         const typeChar = () => {
             if (lineIndex >= content.length) {
-                if (onComplete) onComplete();
+                if (onCompleteRef.current) onCompleteRef.current();
                 return;
             }
 
@@ -35,7 +38,7 @@ export const Typewriter = ({ text, lines, speed = 20, onComplete, className }: T
                 currentString += currentLine[charIndex];
                 charIndex++;
 
-                if (isMultiLine) {
+                if (multiLine) {
                     setDisplayedLines(prev => {
                         const newLines = [...prev];
                         newLines[lineIndex] = currentString;
@@ -45,28 +48,28 @@ export const Typewriter = ({ text, lines, speed = 20, onComplete, className }: T
                     setDisplayedText(currentString);
                 }
 
-                setTimeout(typeChar, speed);
+                timeoutId = setTimeout(typeChar, speed);
             } else {
                 // Line finished
                 lineIndex++;
                 charIndex = 0;
                 currentString = '';
                 // Pause slightly between lines if multi-line
-                if (isMultiLine && lineIndex < content.length) {
+                if (multiLine && lineIndex < content.length) {
                     setDisplayedLines(prev => [...prev, '']);
-                    setTimeout(typeChar, speed * 10);
+                    timeoutId = setTimeout(typeChar, speed * 10);
                 } else {
-                    setTimeout(typeChar, speed);
+                    timeoutId = setTimeout(typeChar, speed);
                 }
             }
         };
 
         // Initialize first empty line for arrays
-        if (isMultiLine) setDisplayedLines(['']);
+        if (multiLine) setDisplayedLines(['']);
 
-        const timeoutId = setTimeout(typeChar, speed);
+        timeoutId = setTimeout(typeChar, speed);
         return () => clearTimeout(timeoutId);
-    }, [text, lines, speed]); // simplified dependency for effect reset
+    }, [text, lines, speed]);
 
     if (isMultiLine) {
         return (
