@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
-const { cities, resources } = require('../node_modules/.tmp/test-dist/resources.js');
+const { cities, resources } = require('../node_modules/.tmp/test-dist/data/resources.js');
 
 const VALID_TYPES = new Set([
   'food',
