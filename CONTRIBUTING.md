@@ -59,14 +59,15 @@ If you don't want to edit code directly, you can submit a resource using the **"
 
 ## 🔀 Pull Request Guidelines
 
-1. Fork the repository and create a branch from `main` (e.g., `feat/add-pune-shelters` or `fix/keyboard-nav`).
-2. Keep changes focused and well-scoped.
-3. Preserve the project's core principles:
+1. **Get assigned to an issue first** — Do not open a Pull Request without being assigned to an issue. Comment on an existing issue (or open a new one) and wait for assignment before submitting a PR.
+2. Fork the repository and create a branch from `main` (e.g., `feat/add-pune-shelters` or `fix/keyboard-nav`).
+3. Keep changes focused and well-scoped.
+4. Preserve the project's core principles:
    - **Offline-first:** Do not introduce runtime dependencies on external APIs for core resource lookup.
    - **Privacy-first:** Do not add analytics, trackers, or third-party data collection.
    - **Keyboard & low-bandwidth friendly:** Ensure UI changes remain keyboard-navigable and lightweight.
-4. Run `npm run lint` and `npm run build` locally.
-5. Open a Pull Request using the PR template and describe what you changed and why.
+5. Run `npm run lint` and `npm run build` locally.
+6. Open a Pull Request using the PR template and describe what you changed and why.
 
 ---
 
