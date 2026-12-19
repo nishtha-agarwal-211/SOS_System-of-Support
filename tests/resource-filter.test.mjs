@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+
+const require = createRequire(import.meta.url);
+const {
+  getFreshnessIndicator,
+  inferTypeFromQuery,
+  isOpenNow,
+  parseTransportMinutes,
+} = require('../node_modules/.tmp/test-dist/hooks/useResourceFilter.js');
+
+test('natural-language keywords infer a resource type without matching case', () => {
+  assert.equal(inferTypeFromQuery('I need FOOD near Dadar'), 'food');
+  assert.equal(inferTypeFromQuery('Looking for a shelter'), 'shelter');
+  assert.equal(inferTypeFromQuery('I would like to donate'), 'volunteer');
+  assert.equal(inferTypeFromQuery('Dadar'), null);
+  assert.equal(inferTypeFromQuery(''), null);
+});
+
+function checkHours(t, hours, cases) {
+  t.mock.timers.enable({ apis: ['Date'] });
+  for (const [hour, minute, expected] of cases) {
+    // Use local time, as the filter reads local hours rather than UTC hours.
+    t.mock.timers.setTime(new Date(2026, 0, 15, hour, minute).getTime());
+    assert.equal(isOpenNow(hours), expected, `${hours} at ${hour}:${minute}`);
+  }
+}
+
+test('standard hours include opening and exclude closing, including noon', (t) => {
+  checkHours(t, '9:30 AM - 12:00 PM', [
+    [9, 29, false],
+    [9, 30, true],
+    [11, 59, true],
+    [12, 0, false],
+  ]);
+});
+
+test('split hours include both ranges but not the gap', (t) => {
+  checkHours(t, '10:00 AM - 2:00 PM, 6:00 PM - 8:00 PM', [
+    [11, 0, true],
+    [15, 0, false],
+    [18, 0, true],
+  ]);
+});
+
+test('overnight hours stay open through midnight and end in the morning', (t) => {
+  checkHours(t, '10:00 PM - 6:00 AM', [
+    [21, 59, false],
+    [22, 0, true],
+    [0, 0, true],
+    [5, 59, true],
+    [6, 0, false],
+  ]);
+});
+
+test('all-day hours are open but empty or unparseable hours are not', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 0, 15, 3) });
+  assert.equal(isOpenNow('24 Hours'), true);
+  assert.equal(isOpenNow('By appointment'), false);
+  assert.equal(isOpenNow('Morning - Evening'), false);
+  assert.equal(isOpenNow(''), false);
+});
+
+test('freshness preserves inclusive 30- and 90-day boundaries', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-04-01T00:00:00Z') });
+  assert.equal(getFreshnessIndicator('2026-03-02').emoji, '🟢'); // 30 days
+  assert.equal(getFreshnessIndicator('2026-03-01').emoji, '🟡'); // 31 days
+  assert.equal(getFreshnessIndicator('2026-01-01').emoji, '🟡'); // 90 days
+  assert.equal(getFreshnessIndicator('2025-12-31').emoji, '🔴'); // 91 days
+});
+
+test('unknown transport durations sort after known minutes', () => {
+  assert.equal(parseTransportMinutes('15 min'), 15);
+  assert.equal(parseTransportMinutes('0 min'), 0);
+  for (const unknown of ['N/A', 'Varies', '', undefined]) {
+    assert.equal(parseTransportMinutes(unknown), 9999, String(unknown));
+  }
+});
