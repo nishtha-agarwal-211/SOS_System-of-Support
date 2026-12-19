@@ -7,18 +7,20 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   check-linked-issue:
-    if: github.actor != 'dependabot[bot]' && github.actor != github.repository_owner
+    if: github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.user.login != github.repository_owner
     runs-on: ubuntu-latest
 
     steps:
-      - name: Verify PR references an issue number
+      - name: Verify PR references an issue assigned to the author
         uses: actions/github-script@v7
         with:
           script: |
             const pr = context.payload.pull_request;
+            const prAuthor = pr.user.login;
             const rawBody = pr.body || '';
             const rawTitle = pr.title || '';
 
@@ -26,13 +28,58 @@ jobs:
             const cleanBody = rawBody.replace(/<!--[\s\S]*?-->/g, '');
             const textToCheck = `${rawTitle}\n${cleanBody}`;
 
-            // Match #123 or full GitHub issue URLs
-            const issuePattern = /(?:^|[\s(])#\d+\b|https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/issues\/\d+\b/;
+            // Extract issue numbers from #123 or same-repo GitHub issue URLs
+            const issueNumbers = new Set();
+            const hashRegex = /(?:^|[\s(])#(\d+)\b/g;
+            const urlRegex = new RegExp(
+              `https:\\/\\/github\\.com\\/${context.repo.owner}\\/${context.repo.repo}\\/issues\\/(\\d+)\\b`,
+              'gi'
+            );
 
-            if (!issuePattern.test(textToCheck)) {
+            for (const match of textToCheck.matchAll(hashRegex)) {
+              issueNumbers.add(Number(match[1]));
+            }
+            for (const match of textToCheck.matchAll(urlRegex)) {
+              issueNumbers.add(Number(match[1]));
+            }
+
+            if (issueNumbers.size === 0) {
               core.setFailed(
                 'This PR must reference a linked issue number (e.g., "Closes #123" or "Fixes #123" in the PR description). Please make sure you are assigned to an issue before opening a PR.'
               );
-            } else {
-              core.info('Linked issue reference found in PR.');
+              return;
             }
+
+            const errors = [];
+            for (const issueNumber of issueNumbers) {
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNumber,
+                });
+
+                if (issue.pull_request) {
+                  errors.push(`#${issueNumber} is a pull request, not an issue.`);
+                  continue;
+                }
+
+                const assignees = issue.assignees || [];
+                const isAssigned = assignees.some(
+                  (a) => a.login.toLowerCase() === prAuthor.toLowerCase()
+                );
+
+                if (isAssigned) {
+                  core.info(`Verified: issue #${issueNumber} is assigned to @${prAuthor}.`);
+                  return;
+                }
+
+                errors.push(`Issue #${issueNumber} is not assigned to @${prAuthor}.`);
+              } catch (err) {
+                errors.push(`Could not find issue #${issueNumber} (${err.message}).`);
+              }
+            }
+
+            core.setFailed(
+              `Linked issue check failed for @${prAuthor}: ${errors.join(' ')} Please get assigned to the issue before opening a PR.`
+            );
