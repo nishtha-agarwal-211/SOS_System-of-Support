@@ -20,7 +20,7 @@ npm install
 npm run dev
 ```
 
-Before opening a pull request, make sure linting and the production build pass:
+Before opening a pull request, make sure tests pass, linting is clean, and the production build succeeds:
 
 ```bash
 npm run lint
