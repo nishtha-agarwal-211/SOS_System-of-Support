@@ -4,6 +4,8 @@ Thank you for helping make **SOS: System of Support** better! Because this proje
 
 Please also read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
 
+For questions, contributor coordination, and community discussion, join our [Discord server](https://discord.gg/GGg2QY5YGU).
+
 ---
 
 ## 🛠️ Local Development Setup
