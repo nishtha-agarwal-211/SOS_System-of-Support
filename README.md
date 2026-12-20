@@ -13,6 +13,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://typescriptlang.org)
 [![Vite](https://img.shields.io/badge/Vite_7-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev)
 [![PWA](https://img.shields.io/badge/PWA-Offline--First-06d6a0?style=flat)](https://web.dev/progressive-web-apps/)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat&logo=discord&logoColor=white)](https://discord.gg/GGg2QY5YGU)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat)](LICENSE)
 
 </div>
@@ -218,7 +219,7 @@ This project was submitted under the **DevForge Hackathon** track.
 
 Contributions are welcome — whether it's adding or verifying community resources, improving accessibility, or fixing bugs.
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting started.
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting started. For questions, coordination, and community discussion, join our [Discord server](https://discord.gg/GGg2QY5YGU).
 
 ---
 
