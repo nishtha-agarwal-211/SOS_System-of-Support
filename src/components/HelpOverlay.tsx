@@ -12,7 +12,6 @@ export const HelpOverlay = () => (
         zIndex: 50,
         backgroundColor: 'rgba(0, 0, 0, 0.92)',
         display: 'flex',
-        alignItems: 'center',
         justifyContent: 'center',
         padding: 'clamp(8px, 3vw, 16px)',
         overflowY: 'auto',
@@ -25,6 +24,7 @@ export const HelpOverlay = () => (
             maxWidth: '44rem',
             boxSizing: 'border-box',
             flexShrink: 0,
+            margin: 'auto 0',
             backgroundColor: '#000',
             boxShadow: '0 0 40px rgba(34, 197, 94, 0.15)',
         }}>
