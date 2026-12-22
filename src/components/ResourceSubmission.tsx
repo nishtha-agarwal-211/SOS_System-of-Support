@@ -46,17 +46,36 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
 
     return (
         <div className="fixed inset-0 z-[120] bg-black/95 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div className="border border-teal-800 bg-slate-900 w-full max-w-lg p-6 relative shadow-2xl overflow-y-auto max-h-[90vh]">
-                <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-white">✕</button>
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="resource-submission-title"
+                className="border border-teal-800 bg-slate-900 w-full max-w-lg p-6 relative shadow-2xl overflow-y-auto max-h-[90vh]"
+            >
+                <button
+                    onClick={onClose}
+                    aria-label="Close resource submission dialog"
+                    className="absolute top-4 right-4 text-gray-500 hover:text-white"
+                >
+                    ✕
+                </button>
 
-                <h2 className="text-xl font-bold text-teal-500 mb-1">ADD COMMUNITY RESOURCE</h2>
+                <h2
+                    id="resource-submission-title"
+                    className="text-xl font-bold text-teal-500 mb-1"
+                >
+                    ADD COMMUNITY RESOURCE
+                </h2>
+
                 <p className="text-xs text-gray-500 mb-6 border-b border-gray-800 pb-2">
                     Help your neighbors by adding local knowledge.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4 font-mono text-sm">
                     <div>
-                        <label className="block text-gray-400 text-xs uppercase mb-1">Name / Organization</label>
+                        <label className="block text-gray-400 text-xs uppercase mb-1">
+                            Name / Organization
+                        </label>
                         <input
                             required
                             type="text"
@@ -68,7 +87,9 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-gray-400 text-xs uppercase mb-1">City</label>
+                            <label className="block text-gray-400 text-xs uppercase mb-1">
+                                City
+                            </label>
                             <select
                                 className="w-full bg-slate-800 border border-slate-700 p-2 text-white outline-none"
                                 value={formData.city}
@@ -77,8 +98,11 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                                 {cities.map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
                         </div>
+
                         <div>
-                            <label className="block text-gray-400 text-xs uppercase mb-1">Type</label>
+                            <label className="block text-gray-400 text-xs uppercase mb-1">
+                                Type
+                            </label>
                             <select
                                 className="w-full bg-slate-800 border border-slate-700 p-2 text-white outline-none"
                                 value={formData.type}
@@ -90,7 +114,9 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                     </div>
 
                     <div>
-                        <label className="block text-gray-400 text-xs uppercase mb-1">Address / Location</label>
+                        <label className="block text-gray-400 text-xs uppercase mb-1">
+                            Address / Location
+                        </label>
                         <input
                             required
                             type="text"
@@ -102,7 +128,9 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                     </div>
 
                     <div>
-                        <label className="block text-gray-400 text-xs uppercase mb-1">Contact Phone</label>
+                        <label className="block text-gray-400 text-xs uppercase mb-1">
+                            Contact Phone
+                        </label>
                         <input
                             required
                             type="tel"
@@ -118,9 +146,14 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                                 type="checkbox"
                                 className="accent-teal-500"
                                 checked={formData.isVolunteer}
-                                onChange={e => setFormData({ ...formData, isVolunteer: e.target.checked })}
+                                onChange={e => setFormData({
+                                    ...formData,
+                                    isVolunteer: e.target.checked
+                                })}
                             />
-                            <span className="text-gray-300">I am volunteering personally</span>
+                            <span className="text-gray-300">
+                                I am volunteering personally
+                            </span>
                         </label>
                     </div>
 
@@ -131,10 +164,15 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                                 required
                                 className="mt-1 accent-teal-500"
                                 checked={formData.consent}
-                                onChange={e => setFormData({ ...formData, consent: e.target.checked })}
+                                onChange={e => setFormData({
+                                    ...formData,
+                                    consent: e.target.checked
+                                })}
                             />
                             <div className="text-xs text-gray-400">
-                                <span className="font-bold text-teal-400 block mb-1">PRIVACY CONSENT (REQUIRED)</span>
+                                <span className="font-bold text-teal-400 block mb-1">
+                                    PRIVACY CONSENT (REQUIRED)
+                                </span>
                                 I agree to store this data locally on this device. I understand it is NOT sent to any server and is only for personal/demo use.
                             </div>
                         </label>
