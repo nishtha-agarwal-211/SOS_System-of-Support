@@ -5,6 +5,7 @@ import { StatsDashboard } from './components/StatsDashboard';
 import { CliMode } from './components/CliMode';
 import { Typewriter } from './components/Typewriter';
 import { ConsentDialog } from './components/ConsentDialog';
+import { ResetConfirmDialog } from './components/ResetConfirmDialog';
 import { ResourceSubmission } from './components/ResourceSubmission';
 import { HelpOverlay } from './components/HelpOverlay';
 import { NotificationBanner } from './components/NotificationBanner';
@@ -46,6 +47,7 @@ function App() {
   const [isCliMode, setIsCliMode] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
   const [showIntroContinue, setShowIntroContinue] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -348,7 +350,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
               <button onClick={() => setShowSubmission(true)} className="py-1 px-2 border border-teal-600 text-teal-300 rounded text-[10px] hover:bg-teal-900/30 uppercase font-bold">
                 + Add Data
               </button>
-              <button onClick={clearAllData} className="py-1 px-2 border border-red-700 text-red-400 rounded text-[10px] hover:bg-red-900/30 uppercase font-bold">
+              <button onClick={() => setShowResetConfirm(true)} className="py-1 px-2 border border-red-700 text-red-400 rounded text-[10px] hover:bg-red-900/30 uppercase font-bold">
                 Reset App
               </button>
             </div>
@@ -723,6 +725,15 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       )}
 
       {hasConsented === null && <ConsentDialog onConsent={handleConsent} />}
+      {showResetConfirm && (
+        <ResetConfirmDialog
+          onCancel={() => setShowResetConfirm(false)}
+          onConfirm={() => {
+            setShowResetConfirm(false);
+            clearAllData();
+          }}
+        />
+      )}
     </TerminalLayout>
   );
 
