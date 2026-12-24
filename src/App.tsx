@@ -41,19 +41,19 @@ function App() {
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [showDemoResources, setShowDemoResources] = useState(false);
   const handleResetFilters = () => {
-  setSearchQuery('');
-  setFilterOpenNow(false);
-  setFilterLanguage('All');
-  setSelectedType(null);
-  setShowSavedOnly(false);
+    setSearchQuery('');
+    setFilterOpenNow(false);
+    setFilterLanguage('All');
+    setSelectedType(null);
+    setShowSavedOnly(false);
 };
 
-const hasActiveFilters =
-searchQuery.trim() !== '' ||
-filterOpenNow ||
-filterLanguage !== 'All' ||
-selectedType !== null ||
-showSavedOnly;
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    filterOpenNow ||
+    filterLanguage !== 'All' ||
+    selectedType !== null ||
+    showSavedOnly;
 
   // UI State
   const [showStats, setShowStats] = useState(false);
