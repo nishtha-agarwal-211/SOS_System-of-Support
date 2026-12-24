@@ -13,6 +13,8 @@ interface ResourceListProps {
   transportMode: TransportMode;
   cardRefs: React.RefObject<Map<number, HTMLDivElement>>;
   onSelectResource: (r: Resource, i: number) => void;
+  hasActiveFilters: boolean;
+  onResetFilters: () => void;
 }
 
 export const ResourceList = ({
@@ -24,6 +26,8 @@ export const ResourceList = ({
   transportMode,
   cardRefs,
   onSelectResource,
+  hasActiveFilters,
+  onResetFilters
 }: ResourceListProps) => {
 
   if (filteredResources.length === 0) {
@@ -34,6 +38,15 @@ export const ResourceList = ({
         <div className="text-sm opacity-60 max-w-xs text-center">
           Try adjusting filters, switching cities, or describing what you need (e.g. "I need food").
         </div>
+        {hasActiveFilters && (
+  <button
+    type="button"
+    onClick={onResetFilters}
+    className="px-4 py-2 border border-teal-500 text-teal-300 rounded font-bold text-sm uppercase tracking-wide hover:bg-teal-900/30 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-offset-2 focus:ring-offset-slate-900 transition-colors"
+  >
+    Clear Filters
+  </button>
+)}
       </div>
     );
   }
