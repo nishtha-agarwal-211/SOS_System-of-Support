@@ -10,7 +10,7 @@ interface CliModeProps {
     importBackup?: (backup: string) => boolean;
 }
 
-const COMMANDS = ['help', 'search', 'list', 'stats', 'theme', 'export', 'import', 'clear', 'exit'];
+const COMMANDS = ['help', 'search', 'list', 'stats', 'theme', 'export', 'import', 'clear', 'exit', 'emergency'];
 
 function getLevenshteinDistance(a: string, b: string): number {
     const matrix = [];
@@ -213,6 +213,7 @@ export const CliMode = ({
                         'AVAILABLE SYSTEM COMMANDS:',
                         '  search [term]     - Full text resource search',
                         '  list [city]       - List top resources in specified city',
+                        '  emergency [city]  - List emergency resources (optionally by city)',
                         '  stats             - Display local database telemetry metrics',
                         '  theme [light|dark]- Set terminal color spectrum theme',
                         '  export            - Export configurations as encoded base64 block',
@@ -363,6 +364,33 @@ export const CliMode = ({
                     } else {
                         playErrorSound();
                         newHistory.push(`Usage: list [${cities.join('|').toLowerCase()}]`);
+                    }
+                    break;
+                }
+
+                case 'emergency': {
+                    const cityArg = arg.toLowerCase().trim();
+                    const validCities = cities.map(c => c.toLowerCase());
+                    if (cityArg && !validCities.includes(cityArg)) {
+                        playErrorSound();
+                        newHistory.push(`Usage: emergency [${cities.join('|').toLowerCase()}]`);
+                        break;
+                    }
+                    const items = resources.filter(r =>
+                        r.is_emergency === true &&
+                        (cityArg ? r.city.toLowerCase() === cityArg : true)
+                    );
+                    if (items.length === 0) {
+                        playErrorSound();
+                        newHistory.push('No emergency resources found.');
+                    } else {
+                        playSuccessSound();
+                        if (cityArg) {
+                            newHistory.push(`Emergency resources in ${cityArg.toUpperCase()}:`);
+                        } else {
+                            newHistory.push(`All emergency resources (${items.length}):`);
+                        }
+                        items.forEach(m => newHistory.push(`  › [${m.type.toUpperCase()}] ${m.name} (${m.phone}) — ${m.city}`));
                     }
                     break;
                 }
