@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface ResetConfirmDialogProps {
     onConfirm: () => void;
@@ -6,15 +6,37 @@ interface ResetConfirmDialogProps {
 }
 
 export const ResetConfirmDialog = ({ onConfirm, onCancel }: ResetConfirmDialogProps) => {
+    const cancelRef = useRef<HTMLButtonElement | null>(null);
+    const confirmRef = useRef<HTMLButtonElement | null>(null);
+    const onCancelRef = useRef(onCancel);
+
+    useEffect(() => {
+        onCancelRef.current = onCancel;
+    }, [onCancel]);
+
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                onCancel();
+                event.preventDefault();
+                onCancelRef.current();
+                return;
+            }
+            if (event.key === 'Tab') {
+                const focusable = [cancelRef.current, confirmRef.current].filter(
+                    (el): el is HTMLButtonElement => el !== null
+                );
+                if (focusable.length === 0) return;
+                const currentIndex = focusable.indexOf(document.activeElement as HTMLButtonElement);
+                event.preventDefault();
+                const nextIndex = event.shiftKey
+                    ? (currentIndex <= 0 ? focusable.length - 1 : currentIndex - 1)
+                    : (currentIndex === -1 || currentIndex === focusable.length - 1 ? 0 : currentIndex + 1);
+                focusable[nextIndex].focus();
             }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [onCancel]);
+    }, []);
 
     return (
         <div
@@ -76,6 +98,7 @@ export const ResetConfirmDialog = ({ onConfirm, onCancel }: ResetConfirmDialogPr
 
                 <div style={{ display: 'flex', gap: '12px' }}>
                     <button
+                        ref={cancelRef}
                         type="button"
                         autoFocus
                         onClick={onCancel}
@@ -94,6 +117,7 @@ export const ResetConfirmDialog = ({ onConfirm, onCancel }: ResetConfirmDialogPr
                         [ Cancel ]
                     </button>
                     <button
+                        ref={confirmRef}
                         type="button"
                         onClick={onConfirm}
                         style={{
