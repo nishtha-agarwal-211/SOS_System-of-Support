@@ -17,8 +17,22 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
         consent: false
     });
 
+    const [error, setError] = useState('');
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+
+        const name = formData.name.trim();
+        const address = formData.address.trim();
+        const phone = formData.phone.trim();
+
+        if (!name || !address || !phone) {
+            setError('Name, address, and phone cannot be empty.');
+            return;
+        }
+
+        setError('');
+
         if (!formData.consent) {
             alert("Please agree to local storage usage.");
             return;
@@ -26,11 +40,11 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
 
         const newResource: Resource = {
             id: `local-${Date.now()}`,
-            name: formData.name + (formData.isVolunteer ? ' (Volunteer)' : ''),
+            name: name + (formData.isVolunteer ? ' (Volunteer)' : ''),
             city: formData.city,
             type: formData.type,
-            address: formData.address,
-            phone: formData.phone,
+            address,
+            phone,
             hours: 'Check with contact',
             services: ['Community Submission'],
             languages: ['Local'],
@@ -55,6 +69,11 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4 font-mono text-sm">
+                    {error && (
+                        <p className="text-red-400 text-xs" role="alert">
+                            {error}
+                        </p>
+                    )}
                     <div>
                         <label className="block text-gray-400 text-xs uppercase mb-1">Name / Organization</label>
                         <input
