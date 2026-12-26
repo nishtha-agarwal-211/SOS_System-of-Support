@@ -5,6 +5,7 @@ import { StatsDashboard } from './components/StatsDashboard';
 import { CliMode } from './components/CliMode';
 import { Typewriter } from './components/Typewriter';
 import { ConsentDialog } from './components/ConsentDialog';
+import { ResetConfirmDialog } from './components/ResetConfirmDialog';
 import { ResourceSubmission } from './components/ResourceSubmission';
 import { HelpOverlay } from './components/HelpOverlay';
 import { NotificationBanner } from './components/NotificationBanner';
@@ -46,12 +47,14 @@ function App() {
   const [isCliMode, setIsCliMode] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
   const [showIntroContinue, setShowIntroContinue] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true); // Feature 6: Dark/Light toggle
 
   const notificationTimeoutRef = useRef<number | null>(null);
+  const resetButtonRef = useRef<HTMLButtonElement | null>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   // ── Hooks ──────────────────────────────────────────────────────────────
@@ -185,6 +188,9 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
   // KEYBOARD HANDLER
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (showResetConfirm) {
+        return;
+      }
       if (showHelp) {
         if (e.key === 'Escape' || e.key === 'H') setShowHelp(false);
         e.preventDefault();
@@ -286,7 +292,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, viewResource, showSavedOnly]);
+  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, showStats, showResetConfirm, viewResource, showSavedOnly]);
 
 
 
@@ -348,7 +354,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
               <button onClick={() => setShowSubmission(true)} className="py-1 px-2 border border-teal-600 text-teal-300 rounded text-[10px] hover:bg-teal-900/30 uppercase font-bold">
                 + Add Data
               </button>
-              <button onClick={clearAllData} className="py-1 px-2 border border-red-700 text-red-400 rounded text-[10px] hover:bg-red-900/30 uppercase font-bold">
+              <button ref={resetButtonRef} onClick={() => setShowResetConfirm(true)} className="py-1 px-2 border border-red-700 text-red-400 rounded text-[10px] hover:bg-red-900/30 uppercase font-bold">
                 Reset App
               </button>
             </div>
@@ -723,6 +729,18 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       )}
 
       {hasConsented === null && <ConsentDialog onConsent={handleConsent} />}
+      {showResetConfirm && (
+        <ResetConfirmDialog
+          onCancel={() => {
+            setShowResetConfirm(false);
+            resetButtonRef.current?.focus();
+          }}
+          onConfirm={() => {
+            setShowResetConfirm(false);
+            clearAllData();
+          }}
+        />
+      )}
     </TerminalLayout>
   );
 
