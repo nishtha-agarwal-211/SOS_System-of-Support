@@ -1,0 +1,77 @@
+name: Issue Assignment Limit
+
+on:
+  issues:
+    types: [assigned]
+
+permissions:
+  issues: write
+
+jobs:
+  enforce-assignment-limit:
+    if: github.event.assignee.type != 'Bot' && github.event.assignee.login != github.repository_owner
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check open assigned issues limit (max 2)
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const MAX_ASSIGNED_ISSUES = 2;
+            const issue = context.payload.issue;
+            const assignee = context.payload.assignee;
+
+            if (!assignee || issue.pull_request) {
+              return;
+            }
+
+            const assignedItems = await github.paginate(
+              github.rest.issues.listForRepo,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                assignee: assignee.login,
+                state: 'open',
+                per_page: 100,
+              }
+            );
+
+            // GitHub's issues API returns both issues and pull requests; filter out PRs
+            const openIssues = assignedItems.filter((item) => !item.pull_request);
+
+            if (openIssues.length <= MAX_ASSIGNED_ISSUES) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `@${assignee.login} This issue is now assigned to you! 🎉\n\nIf you have any doubts or questions while working on it, feel free to share them on our [Discord server](https://discord.gg/GGg2QY5YGU).`,
+              });
+
+              core.info(
+                `@${assignee.login} has ${openIssues.length}/${MAX_ASSIGNED_ISSUES} open issues assigned.`
+              );
+              return;
+            }
+
+            await github.rest.issues.removeAssignees({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              assignees: [assignee.login],
+            });
+
+            const existingIssues = openIssues
+              .filter((i) => i.number !== issue.number)
+              .map((i) => `#${i.number}`)
+              .join(', ');
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: `@${assignee.login} cannot be assigned to this issue because contributors can only be assigned a maximum of **${MAX_ASSIGNED_ISSUES} open issues** at a time (currently assigned: ${existingIssues}). Please complete or unassign an existing issue first.`,
+            });
+
+            core.info(
+              `Unassigned @${assignee.login} from #${issue.number} (limit of ${MAX_ASSIGNED_ISSUES} open issues exceeded).`
+            );
