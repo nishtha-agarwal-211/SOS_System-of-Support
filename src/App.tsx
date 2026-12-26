@@ -40,6 +40,20 @@ function App() {
   const [transportMode, setTransportMode] = useState<TransportMode>('walking');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [showDemoResources, setShowDemoResources] = useState(false);
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setFilterOpenNow(false);
+    setFilterLanguage('All');
+    setSelectedType(null);
+    setShowSavedOnly(false);
+};
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    filterOpenNow ||
+    filterLanguage !== 'All' ||
+    selectedType !== null ||
+    showSavedOnly;
 
   // UI State
   const [showStats, setShowStats] = useState(false);
@@ -593,6 +607,8 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
             setFocusArea={setFocusArea}
             transportMode={transportMode}
             cardRefs={cardRefs}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={handleResetFilters}
             onSelectResource={(r, i) => {
               setSelectedIndex(i);
               setFocusArea('CONTENT');
