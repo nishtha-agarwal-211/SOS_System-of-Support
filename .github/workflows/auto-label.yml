@@ -1,0 +1,148 @@
+name: Auto Label Issues and PRs
+
+on:
+  issues:
+    types: [opened, edited]
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  auto-label:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Apply labels based on content and changed files
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const isPR = Boolean(context.payload.pull_request);
+            const item = isPR ? context.payload.pull_request : context.payload.issue;
+            const itemNumber = item.number;
+
+            const existingLabels = new Set(
+              (item.labels || []).map((l) => l.name.toLowerCase())
+            );
+            const labelsToAdd = new Set();
+
+            // Add SWoc27 label during the 3-month SWoC 2027 period (Jan 1 - Mar 31, 2027)
+            const SWOC_LABEL = 'SWoc27';
+            const SWOC_START = new Date('2027-01-01T00:00:00Z');
+            const SWOC_END = new Date('2027-03-31T23:59:59Z');
+            const now = new Date();
+            if (now >= SWOC_START && now <= SWOC_END) {
+              labelsToAdd.add(SWOC_LABEL);
+            }
+
+            const title = (item.title || '').toLowerCase();
+            const rawBody = item.body || '';
+            const cleanBody = rawBody.replace(/<!--[\s\S]*?-->/g, '').toLowerCase();
+
+            if (isPR) {
+              const branch = (item.head?.ref || '').toLowerCase();
+              const author = (item.user?.login || '').toLowerCase();
+
+              if (author === 'dependabot[bot]') {
+                labelsToAdd.add('dependencies');
+              }
+
+              // 1. Check PR template checkboxes
+              if (/-\s*\[x\]\s*bug fix/i.test(cleanBody)) {
+                labelsToAdd.add('bug');
+              }
+              if (/-\s*\[x\]\s*new feature/i.test(cleanBody)) {
+                labelsToAdd.add('enhancement');
+              }
+              if (/-\s*\[x\]\s*community resource data update/i.test(cleanBody)) {
+                labelsToAdd.add('resource-data');
+              }
+              if (/-\s*\[x\]\s*documentation update/i.test(cleanBody)) {
+                labelsToAdd.add('documentation');
+              }
+
+              // 2. Check title / branch prefixes
+              if (/^(fix|bug)(\(|:|\/|\b)/.test(title) || /^(fix|bug|bugfix)\//.test(branch)) {
+                labelsToAdd.add('bug');
+              }
+              if (/^(feat|feature)(\(|:|\/|\b)/.test(title) || /^(feat|feature)\//.test(branch)) {
+                labelsToAdd.add('enhancement');
+              }
+              if (/^docs?(\(|:|\/|\b)/.test(title) || /^docs?\//.test(branch)) {
+                labelsToAdd.add('documentation');
+              }
+              if (/^ci(\(|:|\/|\b)/.test(title) || /^ci\//.test(branch)) {
+                labelsToAdd.add('ci');
+              }
+
+              // 3. Check changed files
+              const files = await github.paginate(
+                github.rest.pulls.listFiles,
+                {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: itemNumber,
+                  per_page: 100,
+                }
+              );
+
+              for (const file of files) {
+                const filename = file.filename;
+                if (filename === 'src/data/resources.ts') {
+                  labelsToAdd.add('resource-data');
+                } else if (filename.startsWith('src/')) {
+                  labelsToAdd.add('ui');
+                } else if (filename.startsWith('tests/')) {
+                  labelsToAdd.add('tests');
+                } else if (filename.endsWith('.md')) {
+                  labelsToAdd.add('documentation');
+                } else if (filename.startsWith('.github/')) {
+                  labelsToAdd.add('ci');
+                } else if (filename === 'package.json' || filename === 'package-lock.json') {
+                  labelsToAdd.add('dependencies');
+                }
+              }
+            } else {
+              // Issue labeling (covers blank issues or edits in addition to templates)
+              const text = `${title}\n${cleanBody}`;
+
+              if (title.includes('[bug]') || /\b(bug|crash|error|broken|fails?|not working)\b/.test(text)) {
+                labelsToAdd.add('bug');
+              }
+              if (title.includes('[feature]') || /\b(feature|enhancement|improve|support for)\b/.test(text)) {
+                labelsToAdd.add('enhancement');
+              }
+              if (
+                title.includes('[resource]') ||
+                /\b(resource|shelter|hospital|phc|helpline|ngo|food cent(er|re))\b/.test(text)
+              ) {
+                labelsToAdd.add('resource-data');
+              }
+              if (/\b(docs?|documentation|readme|contributing)\b/.test(text)) {
+                labelsToAdd.add('documentation');
+              }
+              if (/\b(ui|css|layout|accessibility|a11y|keyboard|cli mode)\b/.test(text)) {
+                labelsToAdd.add('ui');
+              }
+            }
+
+            const newLabels = [...labelsToAdd].filter(
+              (label) => !existingLabels.has(label.toLowerCase())
+            );
+
+            if (newLabels.length === 0) {
+              core.info(`No new labels to add for #${itemNumber}.`);
+              return;
+            }
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: itemNumber,
+              labels: newLabels,
+            });
+
+            core.info(`Added labels to #${itemNumber}: ${newLabels.join(', ')}`);
