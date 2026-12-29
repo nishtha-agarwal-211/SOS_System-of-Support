@@ -13,7 +13,10 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
         type: 'food' as ResourceType,
         address: '',
         phone: '',
+        hours: '',
+        languages: '',
         isVolunteer: false,
+        isEmergency: false,
         consent: false
     });
 
@@ -24,6 +27,12 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
             return;
         }
 
+        const trimmedHours = formData.hours.trim();
+        const parsedLanguages = formData.languages
+            .split(',')
+            .map(lang => lang.trim())
+            .filter(Boolean);
+
         const newResource: Resource = {
             id: `local-${Date.now()}`,
             name: formData.name + (formData.isVolunteer ? ' (Volunteer)' : ''),
@@ -31,12 +40,12 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
             type: formData.type,
             address: formData.address,
             phone: formData.phone,
-            hours: 'Check with contact',
+            hours: trimmedHours || 'Check with contact',
             services: ['Community Submission'],
-            languages: ['Local'],
+            languages: parsedLanguages.length > 0 ? parsedLanguages : ['Local'],
             verified_by: 'Community',
             last_updated: new Date().toISOString().split('T')[0],
-            is_emergency: false,
+            is_emergency: formData.isEmergency,
             transport_estimates: { walking: '?', bus: '?', car: '?' },
             micro_guide: 'Added by local community member.'
         };
@@ -112,7 +121,30 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                         />
                     </div>
 
-                    <div className="pt-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-gray-400 text-xs uppercase mb-1">Operating Hours (Optional)</label>
+                            <input
+                                type="text"
+                                className="w-full bg-slate-800 border border-slate-700 p-2 text-white focus:border-teal-500 outline-none"
+                                value={formData.hours}
+                                onChange={e => setFormData({ ...formData, hours: e.target.value })}
+                                placeholder="e.g. 24 Hours or 9:00 AM - 6:00 PM"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-gray-400 text-xs uppercase mb-1">Spoken Languages (Optional)</label>
+                            <input
+                                type="text"
+                                className="w-full bg-slate-800 border border-slate-700 p-2 text-white focus:border-teal-500 outline-none"
+                                value={formData.languages}
+                                onChange={e => setFormData({ ...formData, languages: e.target.value })}
+                                placeholder="e.g. Hindi, Marathi, English"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="pt-2 space-y-2">
                         <label className="flex items-center gap-2 cursor-pointer">
                             <input
                                 type="checkbox"
@@ -121,6 +153,16 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                                 onChange={e => setFormData({ ...formData, isVolunteer: e.target.checked })}
                             />
                             <span className="text-gray-300">I am volunteering personally</span>
+                        </label>
+
+                        <label className="flex items-center gap-2 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                className="accent-red-500"
+                                checked={formData.isEmergency}
+                                onChange={e => setFormData({ ...formData, isEmergency: e.target.checked })}
+                            />
+                            <span className="text-gray-300">Urgent / Emergency resource</span>
                         </label>
                     </div>
 
