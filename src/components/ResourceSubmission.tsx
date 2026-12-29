@@ -28,10 +28,14 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
         }
 
         const trimmedHours = formData.hours.trim();
-        const parsedLanguages = formData.languages
-            .split(',')
-            .map(lang => lang.trim())
-            .filter(Boolean);
+        const parsedLanguages = Array.from(
+            new Set(
+                formData.languages
+                    .split(',')
+                    .map(lang => lang.trim())
+                    .filter(Boolean)
+            )
+        );
 
         const newResource: Resource = {
             id: `local-${Date.now()}`,
