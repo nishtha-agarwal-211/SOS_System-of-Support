@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
+import { readStats } from '../hooks/useLocalStorage';
 
 export const StatsDashboard = ({ onClose }: { onClose: () => void }) => {
-    const [stats, setStats] = useState({ searches: 0, views: 0, favorites: 0, emergency: 0 });
+    const [stats, setStats] = useState(readStats);
 
     useEffect(() => {
-        const loadStats = () => {
-            const s = localStorage.getItem('crf_analytics');
-            if (s) setStats(JSON.parse(s));
-        };
-        loadStats();
+        const loadStats = () => setStats(readStats());
         // Poll for updates in case they happen while open
         const interval = setInterval(loadStats, 2000);
         return () => clearInterval(interval);

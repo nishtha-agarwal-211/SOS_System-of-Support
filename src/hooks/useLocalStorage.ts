@@ -1,6 +1,29 @@
 import { useState } from 'react';
 import type { Resource } from '../data/resources';
 
+function readStoredValue(key: string): unknown {
+  const value = localStorage.getItem(key);
+  if (!value) return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
+export function readStats() {
+  const saved = readStoredValue('crf_analytics') as Record<string, unknown> | null;
+  const count = (value: unknown) =>
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : 0;
+
+  return {
+    searches: count(saved?.searches),
+    views: count(saved?.views),
+    favorites: count(saved?.favorites),
+    emergency: count(saved?.emergency),
+  };
+}
+
 export function useLocalStorage() {
   const [hasConsented, setHasConsented] = useState<boolean | null>(() => {
     const consent = localStorage.getItem('crf_consent');
@@ -70,16 +93,17 @@ export function useLocalStorage() {
     }
   };
 
-  const trackEvent = (metric: 'searches' | 'views' | 'favorites' | 'emergency') => {
+  const trackEvent = (metric: keyof ReturnType<typeof readStats>) => {
     if (!hasConsented) return;
-    const stats = JSON.parse(localStorage.getItem('crf_analytics') || '{"searches":0,"views":0,"favorites":0,"emergency":0}');
+    const stats = readStats();
     stats[metric]++;
     localStorage.setItem('crf_analytics', JSON.stringify(stats));
   };
 
   const saveReport = (resourceName: string, issue: string) => {
     if (hasConsented) {
-      const reports = JSON.parse(localStorage.getItem('crf_reports') || '[]');
+      const saved = readStoredValue('crf_reports');
+      const reports = Array.isArray(saved) ? saved : [];
       reports.push({ resource: resourceName, issue, timestamp: new Date().toISOString() });
       localStorage.setItem('crf_reports', JSON.stringify(reports));
     }
