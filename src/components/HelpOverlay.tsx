@@ -71,6 +71,7 @@ export const HelpOverlay = () => (
                         ['F', 'Favorite Resource'],
                         ['!', 'Emergency Mode'],
                         ['Shift+C', 'CLI Mode'],
+                        ['Shift+M', 'Mute / Unmute'],
                     ].map(([key, desc]) => (
                         <div key={key} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px' }}>
                             <span style={{ color: '#f0f4f8' }}>{key}</span>

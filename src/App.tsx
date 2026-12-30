@@ -58,7 +58,7 @@ function App() {
   const {
     playBeep, playSuccessSound, playAlertSound,
     playNavigationSound, playSelectSound, playTypeSound,
-    playErrorSound,
+    playErrorSound, isMuted, toggleMute,
   } = useSound();
 
   const {
@@ -182,6 +182,11 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
   }, []);
 
 
+  const handleToggleMute = () => {
+    const nowMuted = toggleMute();
+    showNotification(nowMuted ? '> Sound muted' : '> Sound on');
+  };
+
   // KEYBOARD HANDLER
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -196,6 +201,11 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       }
 
       // Global Shortcuts
+      // Shift+M — mute/unmute (ignored while typing in a field)
+      if (e.key === 'M' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) {
+        const target = e.target as HTMLElement;
+        if (!target.closest('input, textarea, select')) { handleToggleMute(); return; }
+      }
       if (e.key === 'H' && e.shiftKey) { setShowHelp(true); return; }
       if (e.key === '!') {
         setEmergencyMode(p => !p);
@@ -571,6 +581,15 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
                 className="px-2 py-0.5 rounded text-[10px] border border-gray-600 text-gray-300 font-bold hover:text-white hover:border-gray-400"
               >
                 {isDarkMode ? '☀️' : '🌙'}
+              </button>
+              <button
+                onClick={handleToggleMute}
+                title={isMuted ? 'Unmute sounds (Shift+M)' : 'Mute sounds (Shift+M)'}
+                aria-label="Mute sounds"
+                aria-pressed={isMuted}
+                className="px-2 py-0.5 rounded text-[10px] border border-gray-600 text-gray-300 font-bold hover:text-white hover:border-gray-400"
+              >
+                {isMuted ? '🔇' : '🔊'}
               </button>
               <button
                 onClick={printEmergencySheet}
