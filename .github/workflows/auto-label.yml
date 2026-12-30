@@ -29,14 +29,19 @@ jobs:
             );
             const labelsToAdd = new Set();
 
-            // Add SWoc27 label during the 3-month SWoC 2027 period (Jan 1 - Mar 31, 2027)
-            const SWOC_LABEL = 'SWoc27';
+            // Add SWoC27 label during the 3-month SWoC 2027 period (Jan 1 - Mar 31, 2027)
+            const SWOC_LABEL = 'SWoC27';
             const SWOC_START = new Date('2027-01-01T00:00:00Z');
             const SWOC_END = new Date('2027-03-31T23:59:59Z');
             const now = new Date();
             if (now >= SWOC_START && now <= SWOC_END) {
               labelsToAdd.add(SWOC_LABEL);
             }
+
+            const LEVEL_LABELS = ['Easy', 'Medium', 'Hard'];
+            const hasLevelLabel = LEVEL_LABELS.some((lvl) =>
+              existingLabels.has(lvl.toLowerCase())
+            );
 
             const title = (item.title || '').toLowerCase();
             const rawBody = item.body || '';
@@ -89,8 +94,10 @@ jobs:
                 }
               );
 
+              let totalChanges = 0;
               for (const file of files) {
                 const filename = file.filename;
+                totalChanges += file.changes ?? ((file.additions || 0) + (file.deletions || 0));
                 if (filename === 'src/data/resources.ts') {
                   labelsToAdd.add('resource-data');
                 } else if (filename.startsWith('src/')) {
@@ -104,6 +111,72 @@ jobs:
                 } else if (filename === 'package.json' || filename === 'package-lock.json') {
                   labelsToAdd.add('dependencies');
                 }
+              }
+
+              // 4. Add difficulty level label (Easy / Medium / Hard) if not already set
+              if (!hasLevelLabel) {
+                let detectedLevel = null;
+
+                // Prefer inheriting the level label from a linked issue
+                const prText = `${item.title || ''}\n${rawBody.replace(/<!--[\s\S]*?-->/g, '')}`;
+                const linkedIssueNumbers = new Set();
+                const hashRegex = /(?:^|[\s(])#(\d+)\b/g;
+                const urlRegex = new RegExp(
+                  `https:\\/\\/github\\.com\\/${context.repo.owner}\\/${context.repo.repo}\\/issues\\/(\\d+)\\b`,
+                  'gi'
+                );
+                for (const m of prText.matchAll(hashRegex)) {
+                  linkedIssueNumbers.add(Number(m[1]));
+                }
+                for (const m of prText.matchAll(urlRegex)) {
+                  linkedIssueNumbers.add(Number(m[1]));
+                }
+
+                for (const linkedNum of linkedIssueNumbers) {
+                  try {
+                    const { data: linkedIssue } = await github.rest.issues.get({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      issue_number: linkedNum,
+                    });
+                    if (!linkedIssue.pull_request) {
+                      const match = (linkedIssue.labels || []).find((l) =>
+                        LEVEL_LABELS.some((lvl) => lvl.toLowerCase() === l.name.toLowerCase())
+                      );
+                      if (match) {
+                        detectedLevel = LEVEL_LABELS.find(
+                          (lvl) => lvl.toLowerCase() === match.name.toLowerCase()
+                        );
+                        break;
+                      }
+                    }
+                  } catch (err) {
+                    core.info(`Could not inspect linked issue #${linkedNum}: ${err.message}`);
+                  }
+                }
+
+                // Fallback to PR scope/diff heuristics
+                if (!detectedLevel) {
+                  const onlyDocsOrDataOrDeps =
+                    files.length > 0 &&
+                    files.every(
+                      (f) =>
+                        f.filename.endsWith('.md') ||
+                        f.filename === 'src/data/resources.ts' ||
+                        f.filename === 'package.json' ||
+                        f.filename === 'package-lock.json'
+                    );
+
+                  if (onlyDocsOrDataOrDeps || (files.length <= 2 && totalChanges <= 50)) {
+                    detectedLevel = 'Easy';
+                  } else if (files.length >= 6 || totalChanges > 300) {
+                    detectedLevel = 'Hard';
+                  } else {
+                    detectedLevel = 'Medium';
+                  }
+                }
+
+                labelsToAdd.add(detectedLevel);
               }
             } else {
               // Issue labeling (covers blank issues or edits in addition to templates)
@@ -126,6 +199,38 @@ jobs:
               }
               if (/\b(ui|css|layout|accessibility|a11y|keyboard|cli mode)\b/.test(text)) {
                 labelsToAdd.add('ui');
+              }
+
+              // Add difficulty level label (Easy / Medium / Hard) if not already set
+              if (!hasLevelLabel) {
+                let detectedLevel = null;
+
+                if (/\[(easy)\]|(?:level|difficulty)\s*[:=]\s*easy\b/i.test(text)) {
+                  detectedLevel = 'Easy';
+                } else if (/\[(medium)\]|(?:level|difficulty)\s*[:=]\s*medium\b/i.test(text)) {
+                  detectedLevel = 'Medium';
+                } else if (/\[(hard)\]|(?:level|difficulty)\s*[:=]\s*hard\b/i.test(text)) {
+                  detectedLevel = 'Hard';
+                } else if (
+                  existingLabels.has('good first issue') ||
+                  labelsToAdd.has('resource-data') ||
+                  (labelsToAdd.has('documentation') &&
+                    !labelsToAdd.has('bug') &&
+                    !labelsToAdd.has('enhancement')) ||
+                  /\b(typo|copy|text change|broken link|translation)\b/.test(text)
+                ) {
+                  detectedLevel = 'Easy';
+                } else if (
+                  /\b(refactor|architecture|service worker|pwa|offline sync|migration|performance|security|rewrite)\b/.test(
+                    text
+                  )
+                ) {
+                  detectedLevel = 'Hard';
+                } else {
+                  detectedLevel = 'Medium';
+                }
+
+                labelsToAdd.add(detectedLevel);
               }
             }
 
