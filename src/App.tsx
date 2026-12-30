@@ -51,7 +51,6 @@ function App() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true); // Feature 6: Dark/Light toggle
 
-  const notificationTimeoutRef = useRef<number | null>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   // ── Hooks ──────────────────────────────────────────────────────────────
@@ -113,9 +112,13 @@ function App() {
   // ── Helpers ────────────────────────────────────────────────────────────
   const showNotification = (msg: string) => {
     setNotification(msg);
-    if (notificationTimeoutRef.current) clearTimeout(notificationTimeoutRef.current);
-    notificationTimeoutRef.current = window.setTimeout(() => setNotification(null), 3000);
   };
+
+  useEffect(() => {
+    if (!notification) return;
+    const id = window.setTimeout(() => setNotification(null), 3000);
+    return () => clearTimeout(id);
+  }, [notification]);
 
   const handleAddResource = (res: Resource) => {
     addUserResource(res);
