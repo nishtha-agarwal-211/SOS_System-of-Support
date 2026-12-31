@@ -188,6 +188,14 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
   // KEYBOARD HANDLER
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Let the submission form handle its own keys while the modal is open.
+      if (showSubmission) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setShowSubmission(false);
+        }
+        return;
+      }
       if (showHelp) {
         if (e.key === 'Escape' || e.key === 'H') setShowHelp(false);
         e.preventDefault();
@@ -289,7 +297,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, viewResource, showSavedOnly]);
+  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, viewResource, showSavedOnly, showSubmission]);
 
 
 
