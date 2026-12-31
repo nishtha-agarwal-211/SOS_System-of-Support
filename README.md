@@ -120,6 +120,9 @@ public/
 screenshots/
 ├── gui.png                       # Hub view screenshot
 └── cli.png                       # CLI mode screenshot
+
+tests/
+└── resources.test.mjs           # Resource data tests (npm test)
 ```
 
 ---
@@ -147,6 +150,11 @@ npm run dev      # → http://localhost:5173
 ```bash
 npm run build    # output → dist/
 npm run preview  # preview locally
+```
+
+**Tests:**
+```bash
+npm test         # resource data tests (tests/resources.test.mjs)
 ```
 
 ---
