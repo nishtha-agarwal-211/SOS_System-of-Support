@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import type { Resource } from '../data/resources';
 
+// Storage can be full or blocked (private browsing), where setItem throws.
+function safeSetItem(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (e) {
+    console.warn(`Could not save ${key}; keeping it in memory only.`, e);
+  }
+}
+
 export function useLocalStorage() {
   const [hasConsented, setHasConsented] = useState<boolean | null>(() => {
     const consent = localStorage.getItem('crf_consent');
@@ -41,8 +50,12 @@ export function useLocalStorage() {
 
   const handleConsent = (allow: boolean) => {
     setHasConsented(allow);
-    localStorage.setItem('crf_consent', String(allow));
-    if (!allow) {
+    safeSetItem('crf_consent', String(allow));
+    if (allow) {
+      // Keep anything that was added while storage was off.
+      safeSetItem('crf_favorites', JSON.stringify(favorites));
+      safeSetItem('crf_user_resources', JSON.stringify(userResources));
+    } else {
       localStorage.removeItem('crf_favorites');
       localStorage.removeItem('crf_analytics');
       localStorage.removeItem('crf_reports');
@@ -54,13 +67,13 @@ export function useLocalStorage() {
 
   const saveFavorites = (favs: string[]) => {
     setFavorites(favs);
-    localStorage.setItem('crf_favorites', JSON.stringify(favs));
+    if (hasConsented) safeSetItem('crf_favorites', JSON.stringify(favs));
   };
 
   const addUserResource = (res: Resource) => {
     const updated = [...userResources, res];
     setUserResources(updated);
-    localStorage.setItem('crf_user_resources', JSON.stringify(updated));
+    if (hasConsented) safeSetItem('crf_user_resources', JSON.stringify(updated));
   };
 
   const clearAllData = () => {
@@ -74,14 +87,14 @@ export function useLocalStorage() {
     if (!hasConsented) return;
     const stats = JSON.parse(localStorage.getItem('crf_analytics') || '{"searches":0,"views":0,"favorites":0,"emergency":0}');
     stats[metric]++;
-    localStorage.setItem('crf_analytics', JSON.stringify(stats));
+    safeSetItem('crf_analytics', JSON.stringify(stats));
   };
 
   const saveReport = (resourceName: string, issue: string) => {
     if (hasConsented) {
       const reports = JSON.parse(localStorage.getItem('crf_reports') || '[]');
       reports.push({ resource: resourceName, issue, timestamp: new Date().toISOString() });
-      localStorage.setItem('crf_reports', JSON.stringify(reports));
+      safeSetItem('crf_reports', JSON.stringify(reports));
     }
   };
 
@@ -111,25 +124,27 @@ export function useLocalStorage() {
 
       if (data.hasConsented !== undefined) {
         setHasConsented(data.hasConsented);
-        localStorage.setItem('crf_consent', String(data.hasConsented));
+        safeSetItem('crf_consent', String(data.hasConsented));
       }
+      // The backup's own choice wins; without one, the current choice stands.
+      const mayStore = (data.hasConsented !== undefined ? data.hasConsented : hasConsented) === true;
 
       if (Array.isArray(data.favorites)) {
         setFavorites(data.favorites);
-        localStorage.setItem('crf_favorites', JSON.stringify(data.favorites));
+        if (mayStore) safeSetItem('crf_favorites', JSON.stringify(data.favorites));
       }
 
       if (Array.isArray(data.userResources)) {
         setUserResources(data.userResources);
-        localStorage.setItem('crf_user_resources', JSON.stringify(data.userResources));
+        if (mayStore) safeSetItem('crf_user_resources', JSON.stringify(data.userResources));
       }
 
-      if (data.analytics && typeof data.analytics === 'object') {
-        localStorage.setItem('crf_analytics', JSON.stringify(data.analytics));
+      if (mayStore && data.analytics && typeof data.analytics === 'object') {
+        safeSetItem('crf_analytics', JSON.stringify(data.analytics));
       }
 
-      if (Array.isArray(data.reports)) {
-        localStorage.setItem('crf_reports', JSON.stringify(data.reports));
+      if (mayStore && Array.isArray(data.reports)) {
+        safeSetItem('crf_reports', JSON.stringify(data.reports));
       }
 
       return true;
