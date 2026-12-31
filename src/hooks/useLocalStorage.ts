@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Resource } from '../data/resources';
+import { clearStoredData, decodeBackup, encodeBackup } from './storageHelpers';
 
 export function useLocalStorage() {
   const [hasConsented, setHasConsented] = useState<boolean | null>(() => {
@@ -43,10 +44,7 @@ export function useLocalStorage() {
     setHasConsented(allow);
     localStorage.setItem('crf_consent', String(allow));
     if (!allow) {
-      localStorage.removeItem('crf_favorites');
-      localStorage.removeItem('crf_analytics');
-      localStorage.removeItem('crf_reports');
-      localStorage.removeItem('crf_user_resources');
+      clearStoredData(localStorage);
       setFavorites([]);
       setUserResources([]);
     }
@@ -94,8 +92,7 @@ export function useLocalStorage() {
         analytics: JSON.parse(localStorage.getItem('crf_analytics') || '{}'),
         reports: JSON.parse(localStorage.getItem('crf_reports') || '[]'),
       };
-      const jsonStr = JSON.stringify(data);
-      return btoa(encodeURIComponent(jsonStr));
+      return encodeBackup(data);
     } catch (e) {
       console.error('Failed to export backup:', e);
       return '';
@@ -105,9 +102,9 @@ export function useLocalStorage() {
   const importBackup = (backupStr: string): boolean => {
     try {
       if (!backupStr) return false;
-      const decoded = decodeURIComponent(atob(backupStr.trim()));
-      const data = JSON.parse(decoded);
-      if (!data || typeof data !== 'object') return false;
+      // Each field is checked below before it is used.
+      const data = decodeBackup(backupStr) as Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (!data) return false;
 
       if (data.hasConsented !== undefined) {
         setHasConsented(data.hasConsented);
