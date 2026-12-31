@@ -11,6 +11,7 @@ interface ResourceListProps {
   focusArea: FocusArea;
   setFocusArea: (a: FocusArea) => void;
   transportMode: TransportMode;
+  showSavedOnly: boolean;
   cardRefs: React.RefObject<Map<number, HTMLDivElement>>;
   onSelectResource: (r: Resource, i: number) => void;
 }
@@ -22,6 +23,7 @@ export const ResourceList = ({
   focusArea,
   setFocusArea,
   transportMode,
+  showSavedOnly,
   cardRefs,
   onSelectResource,
 }: ResourceListProps) => {
@@ -70,6 +72,11 @@ export const ResourceList = ({
                   {r.name}
                 </span>
                 <span title={freshness.label} style={{ cursor: 'default', fontSize: '0.65rem' }}>{freshness.emoji}</span>
+                {showSavedOnly && (
+                  <span className="text-[9px] text-amber-300 border border-amber-700 bg-amber-900/30 px-1.5 py-0.5 rounded uppercase">
+                    {r.city}
+                  </span>
+                )}
               </div>
 
               <div className="flex gap-2 items-center mb-2">

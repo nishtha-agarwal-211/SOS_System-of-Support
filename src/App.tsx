@@ -595,6 +595,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
             focusArea={focusArea}
             setFocusArea={setFocusArea}
             transportMode={transportMode}
+            showSavedOnly={showSavedOnly}
             cardRefs={cardRefs}
             onSelectResource={(r, i) => {
               setSelectedIndex(i);
