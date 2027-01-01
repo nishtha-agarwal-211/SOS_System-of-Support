@@ -213,6 +213,13 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
         return;
       }
 
+      // Typing in a field (or CLI / submission open): don't run global shortcuts.
+      // Escape still falls through, so overlays can close as before.
+      const target = e.target;
+      const typing = target instanceof HTMLElement &&
+        (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      if ((typing || isCliMode || showSubmission) && e.key !== 'Escape') return;
+
       if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
         if (showSubmission || hasConsented === null || !searchRef.current) return;
         if (e.target instanceof HTMLElement &&
@@ -313,7 +320,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, showStats, showSubmission, hasConsented, viewResource, showSavedOnly]);
+  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, showStats, showSubmission, hasConsented, viewResource, showSavedOnly, isCliMode]);
 
 
 
