@@ -684,6 +684,30 @@
   }
 }
 
+
+.boot-skip {
+  display: inline-block;
+  margin-top: 1rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--text-body);
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.boot-skip:hover {
+  text-decoration: underline;
+}
+
+.boot-skip:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
 .boot-hint {
   margin-top: 2rem;
   font-size: 0.85rem;
