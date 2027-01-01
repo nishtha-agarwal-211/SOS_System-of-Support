@@ -2,6 +2,11 @@
 
 <!-- Briefly describe what this PR changes and why. -->
 
+## Related Issue
+
+<!-- Link the assigned issue (e.g., Closes #123) -->
+Closes #
+
 ## Type of Change
 
 - [ ] Bug fix
