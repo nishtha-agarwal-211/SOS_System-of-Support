@@ -1,18 +1,38 @@
 import { useEffect, useState } from 'react';
+const initialStats = {
+    searches: 0,
+    views: 0,
+    favorites: 0,
+    emergency: 0
+};
 
 export const StatsDashboard = ({ onClose }: { onClose: () => void }) => {
-    const [stats, setStats] = useState({ searches: 0, views: 0, favorites: 0, emergency: 0 });
+    const [stats, setStats] = useState(initialStats);
 
     useEffect(() => {
         const loadStats = () => {
-            const s = localStorage.getItem('crf_analytics');
-            if (s) setStats(JSON.parse(s));
-        };
+    const s = localStorage.getItem('crf_analytics');
+
+    if (s) {
+        try {
+            setStats({ ...initialStats, ...JSON.parse(s) });
+        } catch (error) {
+            console.error('Failed to parse analytics data:', error);
+            setStats(initialStats);
+        }
+    } else {
+        setStats(initialStats);
+    }
+};
         loadStats();
         // Poll for updates in case they happen while open
         const interval = setInterval(loadStats, 2000);
         return () => clearInterval(interval);
     }, []);
+    const resetMetrics = () => {
+    localStorage.removeItem('crf_analytics');
+    setStats(initialStats);
+};
 
     // Calculate totals and percentages for visuals
     const totalEvents = stats.searches + stats.views + stats.favorites + stats.emergency;
@@ -41,7 +61,15 @@ export const StatsDashboard = ({ onClose }: { onClose: () => void }) => {
 
                 {/* Left Column: Metrics & Bars */}
                 <div className="flex-1">
-                    <h2 className="text-xl font-bold mb-6 border-b-2 border-green-900 pb-2 tracking-widest">SYSTEM_METRICS</h2>
+                    <div className="flex items-center justify-between gap-4 mb-6 border-b-2 border-green-900 pb-2">
+    <h2 className="text-xl font-bold tracking-widest">SYSTEM_METRICS</h2>
+    <button
+        onClick={resetMetrics}
+        className="text-xs border border-red-500 text-red-500 px-3 py-2 hover:bg-red-500 hover:text-black transition-colors"
+    >
+        Reset Metrics
+    </button>
+</div>
 
                     <div className="space-y-6">
                         {/* Search */}
