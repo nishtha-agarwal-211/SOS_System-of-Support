@@ -208,7 +208,11 @@ export function useResourceFilter(options: FilterOptions) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedIndex(0);
-  }, [filteredResources.length]);
+  }, [
+    selectedCity, selectedType, searchQuery, emergencyMode,
+    filterOpenNow, filterLanguage, showSavedOnly, showDemoResources,
+    transportMode, filteredResources.length,
+  ]);
 
   return { filteredResources, selectedIndex, setSelectedIndex };
 }
