@@ -184,7 +184,7 @@ function App() {
 <style>body{font-family:monospace;padding:24px;max-width:600px;margin:0 auto}
 h1{font-size:1.4rem;border-bottom:2px solid #000;padding-bottom:8px}
 .resource{border:1px solid #ccc;padding:12px;margin-bottom:12px;page-break-inside:avoid}
-.name{font-size:1.1rem;font-weight:bold}.phone{color:#09488;font-size:1.2rem}
+.name{font-size:1.1rem;font-weight:bold}.phone{color:#0d9488;font-size:1.2rem}
 .detail{color:#555;font-size:0.85rem;margin-top:4px}
 footer{font-size:0.75rem;color:#999;border-top:1px solid #ccc;margin-top:20px;padding-top:8px}
 @media print{button{display:none}}</style></head><body>
