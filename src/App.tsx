@@ -22,6 +22,14 @@ import './App.css';
 type ViewState = 'INTRO' | 'PURPOSE' | 'CONSOLE';
 type FocusArea = 'SIDEBAR' | 'CONTENT';
 
+const INTRO_LINES = [
+  "> Initializing SOS: System of Support...",
+  "> Internet unavailable.",
+  "> You are in a new city.",
+  "> You need help.",
+  "> Access help. Anywhere. Anytime."
+];
+
 function App() {
   const [view, setView] = useState<ViewState>('INTRO');
   const [focusArea, setFocusArea] = useState<FocusArea>('SIDEBAR');
@@ -659,13 +667,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
     <div className="boot-screen">
       <div className="center-card narrative-box">
         <Typewriter
-          lines={[
-            "> Initializing SOS: System of Support...",
-            "> Internet unavailable.",
-            "> You are in a new city.",
-            "> You need help.",
-            "> Access help. Anywhere. Anytime."
-          ]}
+          lines={INTRO_LINES}
           speed={40}
           onComplete={() => setShowIntroContinue(true)}
         />
