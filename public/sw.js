@@ -1,14 +1,23 @@
 // SOS: System of Support — Service Worker
 // Network-first for assets (handles Vite hash renames), cache-first for navigation
 
-const CACHE_VERSION = 'sos-v4';
+const CACHE_VERSION = 'sos-v5';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const ALL_CACHES = [SHELL_CACHE, ASSET_CACHE];
 
 // Only the bare shell is pre-cached — Vite hashed assets are NOT listed
 // because their filenames change on every build
-const PRECACHE_URLS = ['/', '/index.html', '/manifest.json', '/fonts/vt323-latin.woff2', '/fonts/share-tech-mono-latin.woff2'];
+const PRECACHE_URLS = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/sos.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/fonts/vt323-latin.woff2',
+  '/fonts/share-tech-mono-latin.woff2',
+];
 
 // ── Install ──────────────────────────────────────────────────────────────
 self.addEventListener('install', (event) => {
