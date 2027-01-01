@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { types, cities, type Resource, type ResourceType, type City } from '../data/resources';
 
 interface ResourceSubmissionProps {
@@ -20,12 +20,17 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
         consent: false
     });
 
+    const [consentError, setConsentError] = useState<string | null>(null);
+    const consentCheckboxRef = useRef<HTMLInputElement>(null);
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.consent) {
-            alert("Please agree to local storage usage.");
+            setConsentError('Please agree to local storage usage before saving.');
+            consentCheckboxRef.current?.focus();
             return;
         }
+        setConsentError(null);
 
         const trimmedHours = formData.hours.trim();
         const parsedLanguages = Array.from(
@@ -203,17 +208,25 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                         </label>
                     </div>
 
-                    <div className="mt-6 p-3 bg-teal-900/10 border border-teal-900/30 rounded">
+                    <div className={`mt-6 p-3 rounded border ${consentError ? 'bg-red-950/30 border-red-500/70' : 'bg-teal-900/10 border-teal-900/30'}`}>
                         <label className="flex items-start gap-3 cursor-pointer">
                             <input
+                                ref={consentCheckboxRef}
                                 type="checkbox"
-                                required
                                 className="mt-1 accent-teal-500"
                                 checked={formData.consent}
-                                onChange={e => setFormData({
-                                    ...formData,
-                                    consent: e.target.checked
-                                })}
+                                aria-invalid={consentError ? true : undefined}
+                                aria-describedby={consentError ? 'consent-error' : undefined}
+                                onChange={e => {
+                                    const checked = e.target.checked;
+                                    setFormData({
+                                        ...formData,
+                                        consent: checked
+                                    });
+                                    if (checked) {
+                                        setConsentError(null);
+                                    }
+                                }}
                             />
                             <div className="text-xs text-gray-400">
                                 <span className="font-bold text-teal-400 block mb-1">
@@ -222,12 +235,20 @@ export const ResourceSubmission = ({ onClose, onSubmit }: ResourceSubmissionProp
                                 I agree to store this data locally on this device. I understand it is NOT sent to any server and is only for personal/demo use.
                             </div>
                         </label>
+                        {consentError && (
+                            <p
+                                id="consent-error"
+                                role="alert"
+                                className="mt-2 text-xs text-red-400 font-semibold"
+                            >
+                                {consentError}
+                            </p>
+                        )}
                     </div>
 
                     <button
                         type="submit"
-                        className="w-full bg-teal-700 hover:bg-teal-600 text-white font-bold py-3 mt-4 border border-teal-500 uppercase tracking-widest disabled:opacity-50"
-                        disabled={!formData.consent}
+                        className="w-full bg-teal-700 hover:bg-teal-600 text-white font-bold py-3 mt-4 border border-teal-500 uppercase tracking-widest"
                     >
                         Save Locally
                     </button>
