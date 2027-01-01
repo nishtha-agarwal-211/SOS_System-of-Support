@@ -17,28 +17,32 @@ export const HelpOverlay = () => (
         overflowY: 'auto',
         boxSizing: 'border-box',
     }}>
-        <div style={{
-            border: '3px double #22c55e',
-            padding: 'clamp(16px, 4vw, 32px)',
-            width: '100%',
-            maxWidth: '44rem',
-            boxSizing: 'border-box',
-            flexShrink: 0,
-            margin: 'auto 0',
-            backgroundColor: '#000',
-            boxShadow: '0 0 40px rgba(34, 197, 94, 0.15)',
-        }}>
-            <h2 style={{
-                fontSize: 'clamp(1.1rem, 4vw, 1.5rem)',
-                color: '#f59e0b',
-                fontWeight: 'bold',
-                marginBottom: '24px',
-                borderBottom: '1px solid #14532d',
-                paddingBottom: '8px',
-                fontFamily: 'monospace',
-                letterSpacing: '0.1em',
-                overflowWrap: 'anywhere',
-            }}>
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="help-overlay-title"
+            style={{
+                border: '3px double #22c55e',
+                padding: '32px',
+                width: '100%',
+                maxWidth: '44rem',
+                backgroundColor: '#000',
+                boxShadow: '0 0 40px rgba(34, 197, 94, 0.15)',
+            }}
+        >
+            <h2
+                id="help-overlay-title"
+                style={{
+                    fontSize: '1.5rem',
+                    color: '#f59e0b',
+                    fontWeight: 'bold',
+                    marginBottom: '24px',
+                    borderBottom: '1px solid #14532d',
+                    paddingBottom: '8px',
+                    fontFamily: 'monospace',
+                    letterSpacing: '0.1em',
+                }}
+            >
                 AVAILABLE COMMANDS
             </h2>
 
@@ -52,17 +56,32 @@ export const HelpOverlay = () => (
                 minWidth: 0,
             }}>
                 {/* Navigation column */}
-                <div style={{ minWidth: 0 }}>
-                    <h3 style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#6b7280', textTransform: 'uppercase', marginBottom: '14px', letterSpacing: '0.15em' }}>
+                <div>
+                    <h3 style={{
+                        fontSize: '0.7rem',
+                        fontWeight: 'bold',
+                        color: '#6b7280',
+                        textTransform: 'uppercase',
+                        marginBottom: '14px',
+                        letterSpacing: '0.15em',
+                    }}>
                         Navigation
                     </h3>
+
                     {[
                         ['↑ ↓ → ←', 'Navigate'],
                         ['Tab', 'Switch Area'],
                         ['Enter', 'Select'],
                         ['Esc', 'Go Back'],
                     ].map(([key, desc]) => (
-                        <div key={key} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px', marginBottom: '10px' }}>
+                        <div
+                            key={key}
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                marginBottom: '10px',
+                            }}
+                        >
                             <span style={{ color: '#f0f4f8' }}>{key}</span>
                             <span style={{ color: '#6b7280' }}>{desc}</span>
                         </div>
@@ -70,10 +89,18 @@ export const HelpOverlay = () => (
                 </div>
 
                 {/* Actions column */}
-                <div style={{ minWidth: 0 }}>
-                    <h3 style={{ fontSize: '0.7rem', fontWeight: 'bold', color: '#6b7280', textTransform: 'uppercase', marginBottom: '14px', letterSpacing: '0.15em' }}>
+                <div>
+                    <h3 style={{
+                        fontSize: '0.7rem',
+                        fontWeight: 'bold',
+                        color: '#6b7280',
+                        textTransform: 'uppercase',
+                        marginBottom: '14px',
+                        letterSpacing: '0.15em',
+                    }}>
                         Actions
                     </h3>
+
                     {[
                         ["Type 'text'", 'Search'],
                         ['O', 'Toggle Open Now'],
@@ -81,7 +108,14 @@ export const HelpOverlay = () => (
                         ['!', 'Emergency Mode'],
                         ['Shift+C', 'CLI Mode'],
                     ].map(([key, desc]) => (
-                        <div key={key} style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px', marginBottom: '10px' }}>
+                        <div
+                            key={key}
+                            style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                marginBottom: '10px',
+                            }}
+                        >
                             <span style={{ color: '#f0f4f8' }}>{key}</span>
                             <span style={{ color: '#6b7280' }}>{desc}</span>
                         </div>
