@@ -3,12 +3,26 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
+const { resources } = require('../node_modules/.tmp/test-dist/data/resources.js');
 const {
   getFreshnessIndicator,
+  getVisibleResources,
   inferTypeFromQuery,
   isOpenNow,
   parseTransportMinutes,
 } = require('../node_modules/.tmp/test-dist/hooks/useResourceFilter.js');
+
+test('CLI and console start with local entries and respect the demo toggle', () => {
+  const local = { ...resources[0], id: 'local', name: 'Test Kitchen' };
+  const demo = { ...local, id: 'local-demo', name: '[Demo] Test Bakery' };
+  const userResources = [local, demo];
+  const ordinary = resources.filter(r => !r.name.startsWith('[Demo]'));
+
+  assert.deepEqual(getVisibleResources(userResources, false), [local, ...ordinary]);
+  assert.deepEqual(getVisibleResources(userResources, true), [local, demo, ...resources]);
+  assert.deepEqual(getVisibleResources(userResources, false), [local, ...ordinary]);
+  assert.deepEqual(userResources, [local, demo]);
+});
 
 test('natural-language keywords infer a resource type without matching case', () => {
   assert.equal(inferTypeFromQuery('I need FOOD near Dadar'), 'food');

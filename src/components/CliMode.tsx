@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { resources, cities } from '../data/resources';
+import { cities, type Resource } from '../data/resources';
+import { getVisibleResources } from '../hooks/useResourceFilter';
 import { useSound } from '../hooks/useSound';
 import { copyBackupToClipboard } from './clipboardBackup';
 
 interface CliModeProps {
+    userResources: Resource[];
+    showDemoResources: boolean;
     onExit: () => void;
     isDarkMode?: boolean;
     setIsDarkMode?: (val: boolean) => void;
@@ -34,7 +37,7 @@ function getLevenshteinDistance(a: string, b: string): number {
     return matrix[b.length][a.length];
 }
 
-const findClosestSearchSuggestion = (query: string): string | null => {
+const findClosestSearchSuggestion = (query: string, resources: Resource[]): string | null => {
     const q = query.toLowerCase().replaceAll('[', '').replaceAll(']', '').trim();
     if (!q) return null;
     
@@ -96,12 +99,18 @@ const findClosestCommandSuggestion = (cmd: string): string | null => {
 };
 
 export const CliMode = ({
+    userResources,
+    showDemoResources,
     onExit,
     isDarkMode,
     setIsDarkMode,
     exportBackup,
     importBackup
 }: CliModeProps) => {
+    const resources = useMemo(
+        () => getVisibleResources(userResources, showDemoResources),
+        [userResources, showDemoResources],
+    );
     const [input, setInput] = useState('');
     const [history, setHistory] = useState<string[]>([
         'SOS: SUPPORT CORE TERMINAL v1.1.0',
@@ -345,7 +354,7 @@ export const CliMode = ({
                         );
                         if (matches.length === 0) {
                             playErrorSound();
-                            const suggestion = findClosestSearchSuggestion(arg);
+                            const suggestion = findClosestSearchSuggestion(arg, resources);
                             if (suggestion) {
                                 newHistory.push(
                                     `No resources match query term: "${arg}"`,

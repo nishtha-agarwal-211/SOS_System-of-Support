@@ -749,6 +749,8 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       {showStats && <StatsDashboard onClose={() => setShowStats(false)} />}
       {isCliMode && (
         <CliMode
+          userResources={userResources}
+          showDemoResources={showDemoResources}
           onExit={() => setIsCliMode(false)}
           isDarkMode={isDarkMode}
           setIsDarkMode={setIsDarkMode}
