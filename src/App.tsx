@@ -240,7 +240,20 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       }
 
       // VIEW: INTRO / PURPOSE
-      if (view === 'INTRO' && e.key === 'Enter') setView('PURPOSE');
+      if (view === 'INTRO') {
+        if ((e.key === 'Enter' || e.key === ' ') &&
+            !e.ctrlKey && !e.metaKey && !e.altKey &&
+            !e.isComposing && !e.defaultPrevented) {
+          if (e.target instanceof HTMLElement &&
+              e.target.closest('button')) return;
+
+          e.preventDefault();
+          if (!e.repeat) {
+            setView(showIntroContinue ? 'PURPOSE' : 'CONSOLE');
+          }
+        }
+        return;
+      }
       if (view === 'PURPOSE' && e.key === 'Enter') setView('CONSOLE');
 
       // VIEW: CONSOLE
@@ -313,7 +326,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, showStats, showSubmission, hasConsented, viewResource, showSavedOnly]);
+  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, showStats, showSubmission, hasConsented, viewResource, showSavedOnly, showIntroContinue]);
 
 
 
@@ -675,6 +688,14 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
             Press [Enter] to Continue
           </div>
         )}
+
+        <button
+          type="button"
+          className="boot-skip"
+          onClick={() => setView('CONSOLE')}
+        >
+          Skip intro — Access resources
+        </button>
       </div>
     </div>
   );
