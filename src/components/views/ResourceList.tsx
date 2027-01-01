@@ -62,9 +62,19 @@ export const ResourceList = ({
         return (
           <div
             key={r.id}
+            role="button"
+            tabIndex={0}
+            aria-current={isSelected}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!event.repeat) event.currentTarget.click();
+              }
+            }}
             ref={(el) => { if (el) cardRefs.current.set(i, el); else cardRefs.current.delete(i); }}
             className={`
-              card p-4 cursor-pointer flex justify-between items-center transition-all
+              card p-4 focus-visible:outline-2 focus-visible:outline-teal-300 cursor-pointer flex justify-between items-center transition-all
               ${isSelected ? 'active shadow-[0_8px_30px_rgba(0,0,0,0.4),0_0_30px_rgba(6,214,160,0.3)]' : 'hover:shadow-[0_8px_30px_rgba(0,0,0,0.4),0_0_20px_rgba(6,214,160,0.15)]'}
               ${r.priority === 'High' ? 'border-l-4 border-l-pink-500 shadow-[0_0_15px_rgba(255,0,110,0.2)]' : ''}
             `}
