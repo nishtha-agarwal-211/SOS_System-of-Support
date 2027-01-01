@@ -22,11 +22,12 @@ npm install
 npm run dev
 ```
 
-Before opening a pull request, make sure linting and the production build pass:
+Before opening a pull request, make sure tests pass, linting is clean, and the production build succeeds:
 
 ```bash
 npm run lint
 npm run build
+npm test
 ```
 
 ---
@@ -34,6 +35,8 @@ npm run build
 ## 📍 Adding or Updating Community Resources
 
 All resource entries live in `src/data/resources.ts`.
+
+The `npm test` command runs `tests/resources.test.mjs` to validate that the resource list is non-empty, resource IDs are unique, required fields are present, cities and resource types are valid, `last_updated` dates use the `YYYY-MM-DD` format and represent valid dates, and optional coordinates stay within the 0–10 map bounds. Run this test whenever you add or update resource entries.
 
 ### Supported Cities
 `Mumbai` | `Delhi` | `Pune` | `Bangalore` | `Chennai` | `Hyderabad` | `Kolkata`
@@ -68,7 +71,7 @@ If you don't want to edit code directly, you can submit a resource using the **"
    - **Offline-first:** Do not introduce runtime dependencies on external APIs for core resource lookup.
    - **Privacy-first:** Do not add analytics, trackers, or third-party data collection.
    - **Keyboard & low-bandwidth friendly:** Ensure UI changes remain keyboard-navigable and lightweight.
-5. Run `npm run lint` and `npm run build` locally.
+5. Run `npm run lint`, `npm run build`, and `npm test` locally.
 6. Open a Pull Request using the PR template and describe what you changed and why.
 
 ---
