@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - MIT `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `SECURITY.md`.
 - GitHub Issue templates (Bug Report, Feature Request, Add/Update Community Resource) and Pull Request template.
 - GitHub Actions CI workflow (`lint-and-build`) for `main`.
+- 192x192 and 512x512 PNG app icons for PWA installs, pre-cached with `sos.svg` so they load offline.
 
 ## [1.0.0] - 2026-12-16
 
