@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { resources, cities } from '../data/resources';
 import { useSound } from '../hooks/useSound';
+import { copyBackupToClipboard } from './clipboardBackup';
 
 interface CliModeProps {
     onExit: () => void;
@@ -121,6 +122,8 @@ export const CliMode = ({
     const { playSuccessSound, playErrorSound, playNavigationSound, playTypeSound } = useSound();
     const bottomRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    // A late clipboard result must not revive a cleared or exited terminal.
+    const historyRevision = useRef(0);
 
     // Auto-scroll to bottom of command history
     useEffect(() => {
@@ -201,7 +204,7 @@ export const CliMode = ({
             pushToCommandHistory(cmd);
             setHistoryPointer(-1);
 
-            const newHistory = [...history, `> ${cmd}`];
+            const newHistory = [`> ${cmd}`];
             const parts = cmd.split(' ');
             const action = parts[0].toLowerCase();
             const arg = parts.slice(1).join(' ');
@@ -224,12 +227,14 @@ export const CliMode = ({
                     break;
 
                 case 'clear':
+                    historyRevision.current += 1;
                     playSuccessSound();
                     setHistory([]);
                     setInput('');
                     return;
 
                 case 'exit':
+                    historyRevision.current += 1;
                     playSuccessSound();
                     onExit();
                     return;
@@ -280,14 +285,22 @@ export const CliMode = ({
                     if (exportBackup) {
                         const backupStr = exportBackup();
                         if (backupStr) {
-                            navigator.clipboard.writeText(backupStr).then(() => {
-                                playSuccessSound();
-                            }).catch(() => {});
-                            newHistory.push(
+                            const revision = historyRevision.current;
+                            setHistory(current => [
+                                ...current,
+                                ...newHistory,
                                 'Success: Configurations serialized to Base64.',
-                                'Backup configuration copied to system clipboard.',
-                                `Data block: ${backupStr.substring(0, 45)}...`
-                            );
+                                'Copying backup configuration to system clipboard...'
+                            ]);
+                            setInput('');
+
+                            void copyBackupToClipboard(backupStr, navigator.clipboard).then(result => {
+                                if (historyRevision.current !== revision) return;
+                                if (result.copied) playSuccessSound();
+                                else playErrorSound();
+                                setHistory(current => [...current, ...result.lines]);
+                            });
+                            return;
                         } else {
                             playErrorSound();
                             newHistory.push('Error: Failed to encode backup configuration.');
@@ -407,7 +420,7 @@ export const CliMode = ({
                 }
             }
 
-            setHistory(newHistory);
+            setHistory(current => [...current, ...newHistory]);
             setInput('');
         }
     };
@@ -423,7 +436,7 @@ export const CliMode = ({
             {/* Logs console */}
             <div className="flex-1 overflow-auto space-y-1 custom-scrollbar">
                 {history.map((line, i) => (
-                    <div key={i} className="whitespace-pre-wrap leading-relaxed">{line}</div>
+                    <div key={i} className="whitespace-pre-wrap leading-relaxed" style={{ overflowWrap: 'anywhere' }}>{line}</div>
                 ))}
                 <div ref={bottomRef}></div>
             </div>
