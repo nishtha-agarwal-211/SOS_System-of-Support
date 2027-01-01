@@ -4,6 +4,8 @@ Thank you for helping make **SOS: System of Support** better! Because this proje
 
 Please also read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
 
+For questions, contributor coordination, and community discussion, join our [Discord server](https://discord.gg/GGg2QY5YGU).
+
 ---
 
 ## 🛠️ Local Development Setup
@@ -62,7 +64,7 @@ If you don't want to edit code directly, you can submit a resource using the **"
 
 ## 🔀 Pull Request Guidelines
 
-1. **Get assigned to an issue first** — Do not open a Pull Request without being assigned to an issue. Comment on an existing issue (or open a new one) and wait for assignment before submitting a PR.
+1. **Get assigned to an issue first** — Do not open a Pull Request without being assigned to an issue. Comment `/assign` on an open unassigned issue (or `/unassign` / `/abort` to step down) and wait for assignment before submitting a PR. Contributors may be assigned a maximum of **2 open issues** at a time.
 2. Fork the repository and create a branch from `main` (e.g., `feat/add-pune-shelters` or `fix/keyboard-nav`).
 3. Keep changes focused and well-scoped.
 4. Preserve the project's core principles:
