@@ -22,6 +22,13 @@ import './App.css';
 type ViewState = 'INTRO' | 'PURPOSE' | 'CONSOLE';
 type FocusArea = 'SIDEBAR' | 'CONTENT';
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.matches('input, textarea, select'))
+  );
+}
+
 function App() {
   const [view, setView] = useState<ViewState>('INTRO');
   const [focusArea, setFocusArea] = useState<FocusArea>('SIDEBAR');
@@ -215,10 +222,17 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
 
       if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
         if (showSubmission || hasConsented === null || !searchRef.current) return;
-        if (e.target instanceof HTMLElement &&
-            (e.target.isContentEditable || e.target.matches('input, textarea, select'))) return;
+        if (isTypingTarget(e.target)) return;
         e.preventDefault();
         searchRef.current.focus();
+        return;
+      }
+
+      // '?' opens the help overlay unless the user is typing in a field.
+      if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
+        if (isTypingTarget(e.target)) return;
+        e.preventDefault();
+        setShowHelp(true);
         return;
       }
 
@@ -614,6 +628,15 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
                 CLI
               </button>
               <button
+                onClick={() => setShowHelp(true)}
+                title="Open help (?)"
+                aria-label="Open help"
+                aria-keyshortcuts="?"
+                className="px-2 py-0.5 rounded text-[10px] border border-gray-600 text-gray-300 font-bold hover:text-white hover:border-gray-400"
+              >
+                ? HELP
+              </button>
+              <button
                 onClick={() => setIsDarkMode(p => !p)}
                 title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 className="px-2 py-0.5 rounded text-[10px] border border-gray-600 text-gray-300 font-bold hover:text-white hover:border-gray-400"
@@ -745,7 +768,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
         </div>
       )}
       <NotificationBanner message={notification} />
-      {showHelp && <HelpOverlay />}
+      {showHelp && <HelpOverlay onClose={() => setShowHelp(false)} />}
       {showStats && <StatsDashboard onClose={() => setShowStats(false)} />}
       {isCliMode && (
         <CliMode
