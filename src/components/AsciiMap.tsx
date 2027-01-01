@@ -54,11 +54,15 @@ export const AsciiMap = ({ resources, selectedId, userLocation }: AsciiMapProps)
         grid[uy][ux] = '@';
     }
 
+    const selected = resources.find(resource => resource.id === selectedId);
+    const count = resources.length;
+    const summary = `Area scan: ${count} ${count === 1 ? 'resource' : 'resources'}. ${selected ? 'Selected: ' + selected.name : 'No resource selected'}.`;
+
     return (
-        <div className="font-mono text-xs leading-none select-none bg-black p-2 border border-green-900 rounded inline-block">
+        <div role="img" aria-label={summary} className="font-mono text-xs leading-none select-none bg-black p-2 border border-green-900 rounded inline-block">
             <div className="text-gray-500 mb-1 text-center border-b border-gray-800 pb-1">AREA SCAN</div>
             {grid.map((row, y) => (
-                <div key={y} className="flex">
+                <div aria-hidden="true" key={y} className="flex">
                     {row.map((cell, x) => (
                         <span key={x} className={`
                 w-4 h-4 flex items-center justify-center

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { resources, cities } from '../data/resources';
 import { useSound } from '../hooks/useSound';
+import { copyBackupToClipboard } from './clipboardBackup';
 
 interface CliModeProps {
     onExit: () => void;
@@ -10,7 +11,7 @@ interface CliModeProps {
     importBackup?: (backup: string) => boolean;
 }
 
-const COMMANDS = ['help', 'search', 'list', 'stats', 'theme', 'export', 'import', 'clear', 'exit'];
+const COMMANDS = ['help', 'search', 'list', 'stats', 'theme', 'export', 'import', 'clear', 'exit', 'emergency'];
 
 function getLevenshteinDistance(a: string, b: string): number {
     const matrix = [];
@@ -121,6 +122,8 @@ export const CliMode = ({
     const { playSuccessSound, playErrorSound, playNavigationSound, playTypeSound } = useSound();
     const bottomRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    // A late clipboard result must not revive a cleared or exited terminal.
+    const historyRevision = useRef(0);
 
     useEffect(() => {
         const handleEscape = (event: KeyboardEvent) => {
@@ -210,7 +213,7 @@ export const CliMode = ({
             pushToCommandHistory(cmd);
             setHistoryPointer(-1);
 
-            const newHistory = [...history, `> ${cmd}`];
+            const newHistory = [`> ${cmd}`];
             const parts = cmd.split(' ');
             const action = parts[0].toLowerCase();
             const arg = parts.slice(1).join(' ');
@@ -222,6 +225,7 @@ export const CliMode = ({
                         'AVAILABLE SYSTEM COMMANDS:',
                         '  search [term]     - Full text resource search',
                         '  list [city]       - List top resources in specified city',
+                        '  emergency [city]  - List emergency resources (optionally by city)',
                         '  stats             - Display local database telemetry metrics',
                         '  theme [light|dark]- Set terminal color spectrum theme',
                         '  export            - Export configurations as encoded base64 block',
@@ -232,12 +236,14 @@ export const CliMode = ({
                     break;
 
                 case 'clear':
+                    historyRevision.current += 1;
                     playSuccessSound();
                     setHistory([]);
                     setInput('');
                     return;
 
                 case 'exit':
+                    historyRevision.current += 1;
                     playSuccessSound();
                     onExit();
                     return;
@@ -288,14 +294,22 @@ export const CliMode = ({
                     if (exportBackup) {
                         const backupStr = exportBackup();
                         if (backupStr) {
-                            navigator.clipboard.writeText(backupStr).then(() => {
-                                playSuccessSound();
-                            }).catch(() => {});
-                            newHistory.push(
+                            const revision = historyRevision.current;
+                            setHistory(current => [
+                                ...current,
+                                ...newHistory,
                                 'Success: Configurations serialized to Base64.',
-                                'Backup configuration copied to system clipboard.',
-                                `Data block: ${backupStr.substring(0, 45)}...`
-                            );
+                                'Copying backup configuration to system clipboard...'
+                            ]);
+                            setInput('');
+
+                            void copyBackupToClipboard(backupStr, navigator.clipboard).then(result => {
+                                if (historyRevision.current !== revision) return;
+                                if (result.copied) playSuccessSound();
+                                else playErrorSound();
+                                setHistory(current => [...current, ...result.lines]);
+                            });
+                            return;
                         } else {
                             playErrorSound();
                             newHistory.push('Error: Failed to encode backup configuration.');
@@ -376,6 +390,33 @@ export const CliMode = ({
                     break;
                 }
 
+                case 'emergency': {
+                    const cityArg = arg.toLowerCase().trim();
+                    const validCities = cities.map(c => c.toLowerCase());
+                    if (cityArg && !validCities.includes(cityArg)) {
+                        playErrorSound();
+                        newHistory.push(`Usage: emergency [${cities.join('|').toLowerCase()}]`);
+                        break;
+                    }
+                    const items = resources.filter(r =>
+                        r.is_emergency === true &&
+                        (cityArg ? r.city.toLowerCase() === cityArg : true)
+                    );
+                    if (items.length === 0) {
+                        playErrorSound();
+                        newHistory.push('No emergency resources found.');
+                    } else {
+                        playSuccessSound();
+                        if (cityArg) {
+                            newHistory.push(`Emergency resources in ${cityArg.toUpperCase()}:`);
+                        } else {
+                            newHistory.push(`All emergency resources (${items.length}):`);
+                        }
+                        items.forEach(m => newHistory.push(`  › [${m.type.toUpperCase()}] ${m.name} (${m.phone}) — ${m.city}`));
+                    }
+                    break;
+                }
+
                 default: {
                     playErrorSound();
                     const suggestion = findClosestCommandSuggestion(action);
@@ -388,7 +429,7 @@ export const CliMode = ({
                 }
             }
 
-            setHistory(newHistory);
+            setHistory(current => [...current, ...newHistory]);
             setInput('');
         }
     };
@@ -413,7 +454,7 @@ export const CliMode = ({
             {/* Logs console */}
             <div className="flex-1 overflow-auto space-y-1 custom-scrollbar">
                 {history.map((line, i) => (
-                    <div key={i} className="whitespace-pre-wrap leading-relaxed">{line}</div>
+                    <div key={i} className="whitespace-pre-wrap leading-relaxed" style={{ overflowWrap: 'anywhere' }}>{line}</div>
                 ))}
                 <div ref={bottomRef}></div>
             </div>

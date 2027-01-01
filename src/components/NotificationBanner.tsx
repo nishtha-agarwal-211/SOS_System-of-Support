@@ -1,31 +1,30 @@
 /**
  * NotificationBanner — transient top-of-screen status message.
- * Renders nothing when message is null.
+ * Keep the live region mounted so screen readers detect the first message.
  */
 interface NotificationBannerProps {
     message: string | null;
 }
 
 export const NotificationBanner = ({ message }: NotificationBannerProps) => {
-    if (!message) return null;
     return (
-        <div style={{
+        <div role="status" aria-live="polite" aria-atomic="true" style={{
             position: 'absolute',
             top: 0,
             left: 0,
             right: 0,
-            backgroundColor: '#14532d',
+            backgroundColor: message ? '#14532d' : 'transparent',
             color: '#dcfce7',
             textAlign: 'center',
-            padding: '8px 16px',
+            padding: message ? '8px 16px' : 0,
             fontWeight: 'bold',
             fontFamily: 'monospace',
             fontSize: '0.9rem',
-            borderBottom: '1px solid #22c55e',
+            borderBottom: message ? '1px solid #22c55e' : 'none',
             zIndex: 40,
             letterSpacing: '0.05em',
         }}>
-            &gt; {message}
+            {message && `> ${message}`}
         </div>
     );
 };
