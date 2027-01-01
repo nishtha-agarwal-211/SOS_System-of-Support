@@ -5,6 +5,7 @@ import { StatsDashboard } from './components/StatsDashboard';
 import { CliMode } from './components/CliMode';
 import { Typewriter } from './components/Typewriter';
 import { ConsentDialog } from './components/ConsentDialog';
+import { PromptDialog } from './components/PromptDialog';
 import { ResourceSubmission } from './components/ResourceSubmission';
 import { HelpOverlay } from './components/HelpOverlay';
 import { NotificationBanner } from './components/NotificationBanner';
@@ -31,6 +32,8 @@ function App() {
   const [selectedCity, setSelectedCity] = useState<City>('Mumbai');
   const [viewResource, setViewResource] = useState<Resource | null>(null);
   const [showSubmission, setShowSubmission] = useState(false);
+  const [reportTarget, setReportTarget] = useState<string | null>(null);
+  const [showImportDialog, setShowImportDialog] = useState(false);
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -153,12 +156,24 @@ function App() {
     showNotification(isFav ? '> Removed from favorites' : '> Favorite saved locally');
   };
 
-  const reportIssue = (resourceName: string) => {
-    const issue = prompt(`Report issue for "${resourceName}":\n(e.g., Wrong number, Moved, Closed)`);
-    if (issue) {
-      saveReport(resourceName, issue);
-      showNotification(hasConsented ? 'Thank you — report saved locally.' : 'Report NOT saved (Storage disabled).');
-      playSelectSound();
+  const reportIssue = (issue: string) => {
+    if (reportTarget === null) return;
+    setReportTarget(null);
+    saveReport(reportTarget, issue);
+    showNotification(hasConsented ? 'Thank you — report saved locally.' : 'Report NOT saved (Storage disabled).');
+    playSelectSound();
+  };
+
+  const handleImport = (backup: string) => {
+    setShowImportDialog(false);
+    const success = importBackup(backup);
+    if (success) {
+      showNotification('> Configuration imported successfully!');
+      playSuccessSound();
+      setTimeout(() => window.location.reload(), 1000);
+    } else {
+      showNotification('Error: Invalid backup configuration.');
+      playErrorSound();
     }
   };
 
@@ -399,20 +414,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
                 💾 Export
               </button>
               <button
-                onClick={() => {
-                  const backup = prompt('Paste your backup configuration code:');
-                  if (backup) {
-                    const success = importBackup(backup);
-                    if (success) {
-                      showNotification('> Configuration imported successfully!');
-                      playSuccessSound();
-                      setTimeout(() => window.location.reload(), 1000);
-                    } else {
-                      showNotification('Error: Invalid backup configuration.');
-                      playErrorSound();
-                    }
-                  }
-                }}
+                onClick={() => setShowImportDialog(true)}
                 className="py-1 px-2 border border-indigo-600 text-indigo-300 rounded text-[10px] hover:bg-indigo-900/30 uppercase font-bold"
                 title="Paste a configuration backup code"
               >
@@ -757,6 +759,22 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
         />
       )}
       {showSubmission && <ResourceSubmission onClose={() => setShowSubmission(false)} onSubmit={handleAddResource} />}
+      <PromptDialog
+        open={reportTarget !== null}
+        title="REPORT ISSUE"
+        label={`Report issue for "${reportTarget ?? ''}"`}
+        placeholder="e.g., Wrong number, Moved, Closed"
+        onSubmit={reportIssue}
+        onClose={() => setReportTarget(null)}
+      />
+      <PromptDialog
+        open={showImportDialog}
+        title="IMPORT BACKUP"
+        label="Paste your backup configuration code:"
+        placeholder="Backup code"
+        onSubmit={handleImport}
+        onClose={() => setShowImportDialog(false)}
+      />
 
       {!viewResource && !isCliMode && renderConsole()}
       {viewResource && !isCliMode && (
@@ -767,7 +785,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
           onBack={() => { setViewResource(null); setFocusArea('CONTENT'); }}
           onToggleFavorite={toggleFavorite}
           onShare={shareResource}
-          onReport={reportIssue}
+          onReport={setReportTarget}
           showNotification={showNotification}
         />
       )}
