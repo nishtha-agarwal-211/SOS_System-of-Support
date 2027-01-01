@@ -12,9 +12,10 @@ export const HelpOverlay = () => (
         zIndex: 50,
         backgroundColor: 'rgba(0, 0, 0, 0.92)',
         display: 'flex',
-        alignItems: 'center',
         justifyContent: 'center',
-        padding: '16px',
+        padding: 'clamp(8px, 3vw, 16px)',
+        overflowY: 'auto',
+        boxSizing: 'border-box',
     }}>
         <div
             role="dialog"
@@ -47,11 +48,12 @@ export const HelpOverlay = () => (
 
             <div style={{
                 display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '32px',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+                gap: 'clamp(16px, 4vw, 32px)',
                 color: '#86efac',
                 fontFamily: 'monospace',
-                fontSize: '1rem',
+                fontSize: 'clamp(0.8rem, 2.5vw, 1rem)',
+                minWidth: 0,
             }}>
                 {/* Navigation column */}
                 <div>
@@ -127,7 +129,7 @@ export const HelpOverlay = () => (
                 color: '#6b7280',
                 borderTop: '1px solid #14532d',
                 paddingTop: '14px',
-                fontSize: '0.9rem',
+                fontSize: 'clamp(0.75rem, 2.5vw, 0.9rem)',
             }}>
                 Press <span style={{ color: '#06d6a0' }}>Esc</span> to close
             </div>
