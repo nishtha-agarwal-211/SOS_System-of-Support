@@ -1,0 +1,147 @@
+name: Issue Self-Assign Commands
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  handle-issue-command:
+    if: |
+      !github.event.issue.pull_request &&
+      github.event.comment.user.type != 'Bot' &&
+      (
+        startsWith(github.event.comment.body, '/assign') ||
+        startsWith(github.event.comment.body, '/unassign') ||
+        startsWith(github.event.comment.body, '/abort') ||
+        startsWith(github.event.comment.body, '/rebort')
+      )
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Process /assign or /unassign command
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const MAX_ASSIGNED_ISSUES = 2;
+            const issue = context.payload.issue;
+            const commenter = context.payload.comment.user.login;
+            const body = (context.payload.comment.body || '').trim();
+
+            if (issue.state !== 'open') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `@${commenter} This issue is closed and cannot be assigned or unassigned.`,
+              });
+              return;
+            }
+
+            const isAssign = /^\/assign\b/i.test(body);
+            const isUnassign = /^\/(unassign|abort|rebort)\b/i.test(body);
+
+            if (!isAssign && !isUnassign) {
+              return;
+            }
+
+            const currentAssignees = issue.assignees || [];
+            const isCommenterAssigned = currentAssignees.some(
+              (a) => a.login.toLowerCase() === commenter.toLowerCase()
+            );
+
+            if (isUnassign) {
+              if (!isCommenterAssigned) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  body: `@${commenter} You are not currently assigned to this issue.`,
+                });
+                return;
+              }
+
+              await github.rest.issues.removeAssignees({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                assignees: [commenter],
+              });
+
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `@${commenter} has been unassigned from this issue. It is now open for others to pick up.`,
+              });
+              return;
+            }
+
+            // Handle /assign
+            if (isCommenterAssigned) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `@${commenter} You are already assigned to this issue!`,
+              });
+              return;
+            }
+
+            if (currentAssignees.length > 0) {
+              const assigneeList = currentAssignees.map((a) => `@${a.login}`).join(', ');
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `@${commenter} This issue is already assigned to ${assigneeList}.`,
+              });
+              return;
+            }
+
+            // Enforce max open assigned issues limit (exempt repository owner)
+            const isOwner =
+              commenter.toLowerCase() === context.repo.owner.toLowerCase();
+
+            if (!isOwner) {
+              const assignedItems = await github.paginate(
+                github.rest.issues.listForRepo,
+                {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  assignee: commenter,
+                  state: 'open',
+                  per_page: 100,
+                }
+              );
+
+              const openIssues = assignedItems.filter((item) => !item.pull_request);
+
+              if (openIssues.length >= MAX_ASSIGNED_ISSUES) {
+                const existingIssues = openIssues.map((i) => `#${i.number}`).join(', ');
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  body: `@${commenter} cannot be assigned to this issue because contributors can only be assigned a maximum of **${MAX_ASSIGNED_ISSUES} open issues** at a time (currently assigned: ${existingIssues}). Please complete or \`/unassign\` an existing issue first.`,
+                });
+                return;
+              }
+            }
+
+            await github.rest.issues.addAssignees({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              assignees: [commenter],
+            });
+
+            // Post welcome comment directly since GITHUB_TOKEN actions do not trigger other workflows
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: `@${commenter} This issue is now assigned to you! 🎉\n\nIf you have any doubts or questions while working on it, feel free to share them on our [Discord server](https://discord.gg/GGg2QY5YGU).`,
+            });

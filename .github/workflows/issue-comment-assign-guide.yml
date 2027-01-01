@@ -1,0 +1,82 @@
+name: Issue Comment Assignment Guide
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  reply-assignment-status:
+    if: |
+      !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.type != 'Bot' &&
+      github.event.comment.user.login != github.repository_owner &&
+      !startsWith(github.event.comment.body, '/assign') &&
+      !startsWith(github.event.comment.body, '/unassign') &&
+      !startsWith(github.event.comment.body, '/abort') &&
+      !startsWith(github.event.comment.body, '/rebort')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Reply with assignment instructions or status
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const commenter = context.payload.comment.user.login;
+            const body = (context.payload.comment.body || '').trim();
+
+            if (/^\/(assign|unassign|abort|rebort)\b/i.test(body)) {
+              return;
+            }
+
+            const currentAssignees = issue.assignees || [];
+            const isCommenterAssigned = currentAssignees.some(
+              (a) => a.login.toLowerCase() === commenter.toLowerCase()
+            );
+
+            // Do not reply if the commenter is already assigned to this issue
+            if (isCommenterAssigned) {
+              return;
+            }
+
+            const isAssigned = currentAssignees.length > 0;
+            const stateTag = isAssigned ? 'assigned' : 'unassigned';
+            const marker = `<!-- assign-guide:${commenter.toLowerCase()}:${stateTag} -->`;
+
+            // Avoid posting duplicate guidance for the same user and assignment state
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                per_page: 100,
+              }
+            );
+
+            const alreadyNotified = comments.some(
+              (c) => c.user?.type === 'Bot' && (c.body || '').includes(marker)
+            );
+
+            if (alreadyNotified) {
+              return;
+            }
+
+            let replyBody;
+            if (!isAssigned) {
+              replyBody = `${marker}\nHi @${commenter}! 👋 This issue is currently unassigned.\n\nIf you'd like to work on it, please comment \`/assign\` to assign it to yourself.`;
+            } else {
+              const assigneeList = currentAssignees.map((a) => `@${a.login}`).join(', ');
+              replyBody = `${marker}\nHi @${commenter}! Sorry, this issue is already assigned to ${assigneeList}. Please wait in case they abort the assignment, or feel free to pick up and work on any other open unassigned issue! 🙌`;
+            }
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: replyBody,
+            });

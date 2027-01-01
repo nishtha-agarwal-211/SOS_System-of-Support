@@ -12,7 +12,9 @@ export const Typewriter = ({ text, lines, speed = 20, onComplete, className }: T
     const [displayedText, setDisplayedText] = useState('');
     const [displayedLines, setDisplayedLines] = useState<string[]>([]);
     const onCompleteRef = useRef(onComplete);
-    onCompleteRef.current = onComplete;
+    useEffect(() => {
+        onCompleteRef.current = onComplete;
+    }, [onComplete]);
 
     const isMultiLine = !!lines;
 
@@ -64,10 +66,10 @@ export const Typewriter = ({ text, lines, speed = 20, onComplete, className }: T
             }
         };
 
-        // Initialize first empty line for arrays
-        if (multiLine) setDisplayedLines(['']);
-
-        timeoutId = setTimeout(typeChar, speed);
+        timeoutId = setTimeout(() => {
+            if (multiLine) setDisplayedLines(['']);
+            typeChar();
+        }, speed);
         return () => clearTimeout(timeoutId);
     }, [text, lines, speed]);
 
