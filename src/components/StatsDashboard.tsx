@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { readStats } from '../hooks/useLocalStorage';
+
 const initialStats = {
     searches: 0,
     views: 0,
@@ -7,24 +9,10 @@ const initialStats = {
 };
 
 export const StatsDashboard = ({ onClose }: { onClose: () => void }) => {
-    const [stats, setStats] = useState(initialStats);
+    const [stats, setStats] = useState(readStats);
 
     useEffect(() => {
-        const loadStats = () => {
-    const s = localStorage.getItem('crf_analytics');
-
-    if (s) {
-        try {
-            setStats({ ...initialStats, ...JSON.parse(s) });
-        } catch (error) {
-            console.error('Failed to parse analytics data:', error);
-            setStats(initialStats);
-        }
-    } else {
-        setStats(initialStats);
-    }
-};
-        loadStats();
+        const loadStats = () => setStats(readStats());
         // Poll for updates in case they happen while open
         const interval = setInterval(loadStats, 2000);
         return () => clearInterval(interval);
