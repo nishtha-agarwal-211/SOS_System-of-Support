@@ -40,6 +40,20 @@ function App() {
   const [transportMode, setTransportMode] = useState<TransportMode>('walking');
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [showDemoResources, setShowDemoResources] = useState(false);
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setFilterOpenNow(false);
+    setFilterLanguage('All');
+    setSelectedType(null);
+    setShowSavedOnly(false);
+};
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' ||
+    filterOpenNow ||
+    filterLanguage !== 'All' ||
+    selectedType !== null ||
+    showSavedOnly;
 
   // UI State
   const [showStats, setShowStats] = useState(false);
@@ -51,7 +65,6 @@ function App() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true); // Feature 6: Dark/Light toggle
 
-  const notificationTimeoutRef = useRef<number | null>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   // ── Hooks ──────────────────────────────────────────────────────────────
@@ -113,9 +126,13 @@ function App() {
   // ── Helpers ────────────────────────────────────────────────────────────
   const showNotification = (msg: string) => {
     setNotification(msg);
-    if (notificationTimeoutRef.current) clearTimeout(notificationTimeoutRef.current);
-    notificationTimeoutRef.current = window.setTimeout(() => setNotification(null), 3000);
   };
+
+  useEffect(() => {
+    if (!notification) return;
+    const id = window.setTimeout(() => setNotification(null), 3000);
+    return () => clearTimeout(id);
+  }, [notification]);
 
   const handleAddResource = (res: Resource) => {
     addUserResource(res);
@@ -593,6 +610,8 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
             setFocusArea={setFocusArea}
             transportMode={transportMode}
             cardRefs={cardRefs}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={handleResetFilters}
             onSelectResource={(r, i) => {
               setSelectedIndex(i);
               setFocusArea('CONTENT');
