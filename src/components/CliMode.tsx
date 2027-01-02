@@ -125,6 +125,14 @@ export const CliMode = ({
     // A late clipboard result must not revive a cleared or exited terminal.
     const historyRevision = useRef(0);
 
+    useEffect(() => {
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && !event.isComposing) onExit();
+        };
+        window.addEventListener('keydown', handleEscape);
+        return () => window.removeEventListener('keydown', handleEscape);
+    }, [onExit]);
+
     // Auto-scroll to bottom of command history
     useEffect(() => {
         bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -149,8 +157,9 @@ export const CliMode = ({
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
         // Tab Autocomplete
         if (e.key === 'Tab') {
-            e.preventDefault();
-            if (suggestions.length > 0) {
+            e.stopPropagation();
+            if (!e.shiftKey && suggestions.length > 0) {
+                e.preventDefault();
                 const parts = input.trim().split(' ');
                 const clampedIdx = activeSuggestionIndex % suggestions.length;
                 parts[0] = suggestions[clampedIdx];
@@ -428,8 +437,17 @@ export const CliMode = ({
     return (
         <div className="absolute inset-0 z-50 bg-black font-mono text-green-500 p-6 flex flex-col text-lg overflow-hidden select-text">
             {/* Header branding */}
-            <div className="border-b border-green-900 pb-2 mb-4 flex justify-between text-xs text-green-600 select-none">
+            <div className="border-b border-green-900 pb-2 mb-4 flex items-center gap-2 justify-between text-xs text-green-600 select-none" style={{ flexWrap: 'wrap' }}>
                 <span>SECURE INTERACTION DIALOGUE</span>
+                <button
+                    type="button"
+                    onClick={onExit}
+                    aria-label="Exit CLI mode"
+                    onKeyDown={e => { if (e.key !== 'Escape') e.stopPropagation(); }}
+                    style={{ order: 1, padding: '8px 12px', background: '#052e16', color: '#86efac', border: '1px solid #15803d', borderRadius: 4, cursor: 'pointer' }}
+                >
+                    [EXIT]
+                </button>
                 <span className="blink">● LOCAL_LINK_SECURE</span>
             </div>
 
