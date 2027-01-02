@@ -74,6 +74,8 @@ export const ResourceDetail = ({
             </div>
             <div className="flex flex-col items-end gap-2">
               <button
+                aria-pressed={isFav}
+                aria-label={`Save ${resource.name} to favorites`}
                 onClick={() => onToggleFavorite(resource.id)}
                 className={`text-xl font-bold ${isFav ? 'text-yellow-400' : 'text-gray-600 hover:text-amber-500'}`}
                 style={isFav ? { color: '#facc15', textShadow: '0 0 10px rgba(250, 204, 21, 0.8)' } : {}}
