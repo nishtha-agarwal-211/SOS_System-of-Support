@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 const require = createRequire(import.meta.url);
 const {
+  filterResources,
   getFreshnessIndicator,
   inferTypeFromQuery,
   isOpenNow,
@@ -134,4 +135,58 @@ test('unknown transport durations sort after known minutes', () => {
   for (const unknown of ['N/A', 'Varies', '', undefined]) {
     assert.equal(parseTransportMinutes(unknown), 9999, String(unknown));
   }
+});
+
+const filterOptions = {
+  selectedCity: 'Mumbai',
+  selectedType: null,
+  searchQuery: '',
+  emergencyMode: false,
+  filterOpenNow: false,
+  filterLanguage: 'All',
+  showSavedOnly: false,
+  showDemoResources: false,
+  transportMode: 'walking',
+  favorites: [],
+  userResources: [],
+  isActive: true,
+};
+
+const resource = (id, fields = {}) => ({
+  id, name: id, city: 'Mumbai', type: 'food', address: '',
+  services: [], hours: '24 Hours', languages: ['English'],
+  transport_estimates: { walking: '15 min' },
+  ...fields,
+});
+
+test('service requests use the inferred category and narrow to matching text', () => {
+  const catalog = [
+    resource('dadar-food', { address: 'Food Dadar' }),
+    resource('other-food', { address: 'Food near Bandra' }),
+    resource('hospital', { type: 'hospital', services: ['Doctor ambulance'] }),
+    resource('clinic', { type: 'hospital', services: ['Consultation'] }),
+  ];
+  assert.equal(inferTypeFromQuery('doctor ambulance'), 'hospital');
+  const ids = (searchQuery) => filterResources({
+    ...filterOptions, searchQuery, selectedType: 'shelter',
+  }, catalog).map(({ id }) => id);
+  assert.equal(inferTypeFromQuery('I need food near Dadar'), 'food');
+  assert.deepEqual(ids('food Dadar'), ['dadar-food']);
+  assert.deepEqual(ids('doctor ambulance'), ['hospital']);
+});
+
+test('open and language filters combine with emergency ordering', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2026, 0, 15, 22, 30) });
+  const catalog = [
+    resource('ordinary', { languages: ['Hindi'], transport_estimates: { walking: '2 min' } }),
+    resource('emergency', { languages: ['Hindi'], is_emergency: true }),
+    resource('priority', { languages: ['Hindi'], priority: 'High', hours: '10 PM - 6 AM' }),
+    resource('closed', { languages: ['Hindi'], priority: 'High', hours: '9 AM - 5 PM' }),
+    resource('other-language', { priority: 'High' }),
+  ];
+  const options = { ...filterOptions, filterOpenNow: true, filterLanguage: 'Hindi' };
+  const ids = (emergencyMode) => filterResources({ ...options, emergencyMode }, catalog)
+    .map(({ id }) => id);
+  assert.deepEqual(ids(true), ['priority', 'emergency', 'ordinary']);
+  assert.deepEqual(ids(false), ['ordinary', 'emergency', 'priority']);
 });

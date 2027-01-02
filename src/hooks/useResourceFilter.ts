@@ -110,6 +110,95 @@ interface FilterOptions {
   isActive: boolean; // only filter when in CONSOLE view
 }
 
+export function filterResources(options: FilterOptions, catalog: readonly Resource[] = resources): Resource[] {
+  const {
+    selectedCity, selectedType, searchQuery, emergencyMode,
+    filterOpenNow, filterLanguage, showSavedOnly, showDemoResources,
+    transportMode, favorites, userResources, isActive,
+  } = options;
+
+  if (!isActive) return [];
+
+  let matches = [...userResources, ...catalog];
+
+  // Hide demo resources by default
+  if (!showDemoResources) {
+    matches = matches.filter(r => !r.name.startsWith('[Demo]'));
+  }
+
+  // Filter by City
+  matches = matches.filter(r => r.city === selectedCity);
+
+  // Service-Request Mode: infer type from natural language query
+  const inferredType = searchQuery ? inferTypeFromQuery(searchQuery) : null;
+  const activeType = inferredType ?? selectedType;
+
+  // Filter by Saved or Type
+  if (showSavedOnly) {
+    matches = matches.filter(r => favorites.includes(r.id));
+  } else if (activeType) {
+    matches = matches.filter(r => r.type === activeType);
+  }
+
+  // Search Query — after type filter, narrow by remaining terms
+  if (searchQuery && !inferredType) {
+    // No type was inferred — full-text search across all types
+    const q = searchQuery.toLowerCase();
+    matches = matches.filter(r =>
+      r.name.toLowerCase().includes(q) ||
+      r.address.toLowerCase().includes(q) ||
+      r.services.join(' ').toLowerCase().includes(q) ||
+      r.type.toLowerCase().includes(q)
+    );
+  } else if (searchQuery && inferredType) {
+    // Type was inferred — still allow addtional terms to narrow further
+    // Strip the matched keyword and search on the remainder
+    const stripped = searchQuery.toLowerCase()
+      .replace(/\b(need|want|looking for|find|i|near|a|an|the|some|please|help)\b/g, ' ')
+      .trim();
+    if (stripped.length > 2) {
+      const q = stripped;
+      matches = matches.filter(r =>
+        r.name.toLowerCase().includes(q) ||
+        r.address.toLowerCase().includes(q) ||
+        r.services.join(' ').toLowerCase().includes(q) ||
+        r.type.toLowerCase().includes(q)
+      );
+    }
+  }
+
+
+  // Emergency Mode — sort by priority/urgency first
+  if (emergencyMode) {
+    matches = matches.sort((a, b) => {
+      if (a.priority === 'High' && b.priority !== 'High') return -1;
+      if (b.priority === 'High' && a.priority !== 'High') return 1;
+      if (a.is_emergency && !b.is_emergency) return -1;
+      if (!a.is_emergency && b.is_emergency) return 1;
+      return 0;
+    });
+  } else {
+    // Sort by transport time for the selected mode (nearest first)
+    matches = matches.sort((a, b) => {
+      const aTime = parseTransportMinutes(a.transport_estimates?.[transportMode]);
+      const bTime = parseTransportMinutes(b.transport_estimates?.[transportMode]);
+      return aTime - bTime;
+    });
+  }
+
+  // Open Now filter
+  if (filterOpenNow) {
+    matches = matches.filter(r => isOpenNow(r.hours));
+  }
+
+  // Language filter
+  if (filterLanguage !== 'All') {
+    matches = matches.filter(r => r.languages.includes(filterLanguage));
+  }
+
+  return matches;
+}
+
 export function useResourceFilter(options: FilterOptions) {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -119,87 +208,11 @@ export function useResourceFilter(options: FilterOptions) {
     transportMode, favorites, userResources, isActive,
   } = options;
 
-  const filteredResources = useMemo(() => {
-    if (!isActive) return [];
-
-    let matches = [...userResources, ...resources];
-
-    // Hide demo resources by default
-    if (!showDemoResources) {
-      matches = matches.filter(r => !r.name.startsWith('[Demo]'));
-    }
-
-    // Filter by City
-    matches = matches.filter(r => r.city === selectedCity);
-
-    // Service-Request Mode: infer type from natural language query
-    const inferredType = searchQuery ? inferTypeFromQuery(searchQuery) : null;
-    const activeType = inferredType ?? selectedType;
-
-    // Filter by Saved or Type
-    if (showSavedOnly) {
-      matches = matches.filter(r => favorites.includes(r.id));
-    } else if (activeType) {
-      matches = matches.filter(r => r.type === activeType);
-    }
-
-    // Search Query — after type filter, narrow by remaining terms
-    if (searchQuery && !inferredType) {
-      // No type was inferred — full-text search across all types
-      const q = searchQuery.toLowerCase();
-      matches = matches.filter(r =>
-        r.name.toLowerCase().includes(q) ||
-        r.address.toLowerCase().includes(q) ||
-        r.services.join(' ').toLowerCase().includes(q) ||
-        r.type.toLowerCase().includes(q)
-      );
-    } else if (searchQuery && inferredType) {
-      // Type was inferred — still allow addtional terms to narrow further
-      // Strip the matched keyword and search on the remainder
-      const stripped = searchQuery.toLowerCase()
-        .replace(/\b(need|want|looking for|find|i|near|a|an|the|some|please|help)\b/g, ' ')
-        .trim();
-      if (stripped.length > 2) {
-        const q = stripped;
-        matches = matches.filter(r =>
-          r.name.toLowerCase().includes(q) ||
-          r.address.toLowerCase().includes(q) ||
-          r.services.join(' ').toLowerCase().includes(q)
-        );
-      }
-    }
-
-
-    // Emergency Mode — sort by priority/urgency first
-    if (emergencyMode) {
-      matches = matches.sort((a, b) => {
-        if (a.priority === 'High' && b.priority !== 'High') return -1;
-        if (b.priority === 'High' && a.priority !== 'High') return 1;
-        if (a.is_emergency && !b.is_emergency) return -1;
-        if (!a.is_emergency && b.is_emergency) return 1;
-        return 0;
-      });
-    } else {
-      // Sort by transport time for the selected mode (nearest first)
-      matches = matches.sort((a, b) => {
-        const aTime = parseTransportMinutes(a.transport_estimates?.[transportMode]);
-        const bTime = parseTransportMinutes(b.transport_estimates?.[transportMode]);
-        return aTime - bTime;
-      });
-    }
-
-    // Open Now filter
-    if (filterOpenNow) {
-      matches = matches.filter(r => isOpenNow(r.hours));
-    }
-
-    // Language filter
-    if (filterLanguage !== 'All') {
-      matches = matches.filter(r => r.languages.includes(filterLanguage));
-    }
-
-    return matches;
-  }, [
+  const filteredResources = useMemo(() => filterResources({
+    selectedCity, selectedType, searchQuery, emergencyMode,
+    filterOpenNow, filterLanguage, showSavedOnly, showDemoResources,
+    transportMode, favorites, userResources, isActive,
+  }), [
     selectedCity, selectedType, searchQuery, emergencyMode,
     filterOpenNow, filterLanguage, showSavedOnly, showDemoResources,
     transportMode, favorites, userResources, isActive,
