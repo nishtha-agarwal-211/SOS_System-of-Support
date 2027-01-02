@@ -1,8 +1,12 @@
 /**
  * HelpOverlay — keyboard shortcut reference panel.
- * Shown when the user presses '?' or '/' in the console view.
+ * Shown when the user presses '?' or Shift+H in the console view.
  */
-export const HelpOverlay = () => (
+interface HelpOverlayProps {
+    onClose?: () => void;
+}
+
+export const HelpOverlay = ({ onClose }: HelpOverlayProps) => (
     <div style={{
         position: 'absolute',
         top: 0,
@@ -30,21 +34,48 @@ export const HelpOverlay = () => (
                 boxShadow: '0 0 40px rgba(34, 197, 94, 0.15)',
             }}
         >
-            <h2
-                id="help-overlay-title"
-                style={{
-                    fontSize: '1.5rem',
-                    color: '#f59e0b',
-                    fontWeight: 'bold',
-                    marginBottom: '24px',
-                    borderBottom: '1px solid #14532d',
-                    paddingBottom: '8px',
-                    fontFamily: 'monospace',
-                    letterSpacing: '0.1em',
-                }}
-            >
-                AVAILABLE COMMANDS
-            </h2>
+            <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '16px',
+                marginBottom: '24px',
+                borderBottom: '1px solid #14532d',
+                paddingBottom: '8px',
+            }}>
+                <h2
+                    id="help-overlay-title"
+                    style={{
+                        fontSize: '1.5rem',
+                        color: '#f59e0b',
+                        fontWeight: 'bold',
+                        margin: 0,
+                        fontFamily: 'monospace',
+                        letterSpacing: '0.1em',
+                    }}
+                >
+                    AVAILABLE COMMANDS
+                </h2>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close help"
+                    style={{
+                        cursor: 'pointer',
+                        border: '1px solid #22c55e',
+                        borderRadius: '4px',
+                        padding: '6px 10px',
+                        backgroundColor: 'transparent',
+                        color: '#86efac',
+                        fontFamily: 'monospace',
+                        fontSize: '0.75rem',
+                        fontWeight: 'bold',
+                        whiteSpace: 'nowrap',
+                    }}
+                >
+                    × CLOSE
+                </button>
+            </div>
 
             <div style={{
                 display: 'grid',
@@ -107,6 +138,7 @@ export const HelpOverlay = () => (
                         ['F', 'Favorite Resource'],
                         ['!', 'Emergency Mode'],
                         ['Shift+C', 'CLI Mode'],
+                        ['? / Shift+H', 'Open Help'],
                     ].map(([key, desc]) => (
                         <div
                             key={key}
@@ -131,7 +163,7 @@ export const HelpOverlay = () => (
                 paddingTop: '14px',
                 fontSize: 'clamp(0.75rem, 2.5vw, 0.9rem)',
             }}>
-                Press <span style={{ color: '#06d6a0' }}>Esc</span> to close
+                Press <span style={{ color: '#06d6a0' }}>Esc</span> or click <span style={{ color: '#06d6a0' }}>Close</span> to close
             </div>
         </div>
     </div>
