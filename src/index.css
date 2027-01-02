@@ -264,3 +264,8 @@ body.emergency-active #root::after {
   0%, 100% { border-color: rgba(255, 23, 68, 0.3); }
   50%       { border-color: rgba(255, 23, 68, 0.85); }
 }
+
+[aria-labelledby="consent-dialog-title"] button:focus {
+    outline: 3px solid #22c55e;
+    outline-offset: 4px;
+}
