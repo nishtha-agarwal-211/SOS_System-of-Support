@@ -55,7 +55,7 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
                 )}
             </div>
 
-            <div style={{ position: 'fixed', bottom: 0, left: 0, width: '100%', zIndex: 9999 }}>
+            <div style={{ position: 'fixed', bottom: 0, left: 0, width: '100%', zIndex: 5 }}>
                 {emergencyFooter || (
                     <div className="text-center py-2 text-sm font-mono tracking-wide border-t border-gray-800 flex justify-center gap-6 font-bold" style={{ backgroundColor: 'rgba(15, 23, 42, 0.98)', color: '#a0d8d0', textShadow: '0 2px 4px rgba(0, 0, 0, 0.8)' }}>
                         <a href="tel:108" className="hover:text-teal-300 flex items-center gap-1.5 transition-colors" style={{ color: '#a0d8d0' }}>
