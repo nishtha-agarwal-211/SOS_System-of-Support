@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 
 const require = createRequire(import.meta.url);
 const { resources } = require('../node_modules/.tmp/test-dist/data/resources.js');
@@ -10,6 +12,7 @@ const {
   inferTypeFromQuery,
   isOpenNow,
   parseTransportMinutes,
+  useResourceFilter,
 } = require('../node_modules/.tmp/test-dist/hooks/useResourceFilter.js');
 
 test('CLI and console start with local entries and respect the demo toggle', () => {
@@ -30,6 +33,61 @@ test('natural-language keywords infer a resource type without matching case', ()
   assert.equal(inferTypeFromQuery('I would like to donate'), 'volunteer');
   assert.equal(inferTypeFromQuery('Dadar'), null);
   assert.equal(inferTypeFromQuery(''), null);
+});
+
+// Exercise the actual hook using React's server renderer. The filter runs
+// synchronously in useMemo, so no browser or extra test dependency is needed.
+function matchingIds(searchQuery, overrides = {}) {
+  let ids;
+  function SearchResults() {
+    const { filteredResources } = useResourceFilter({
+      selectedCity: 'Mumbai',
+      selectedType: null,
+      searchQuery,
+      emergencyMode: false,
+      filterOpenNow: false,
+      filterLanguage: 'All',
+      showSavedOnly: false,
+      showDemoResources: false,
+      transportMode: 'walking',
+      favorites: [],
+      userResources: [],
+      isActive: true,
+      ...overrides,
+    });
+    ids = filteredResources.map(resource => resource.id);
+    return null;
+  }
+  renderToStaticMarkup(createElement(SearchResults));
+  return ids;
+}
+
+test('address-only search matches a Mumbai resource case-insensitively', () => {
+  assert.equal(inferTypeFromQuery('dAdAr'), null);
+  const ids = matchingIds('dAdAr');
+  assert.ok(ids.includes('m-f-1'));
+  assert.ok(!ids.includes('m-f-2'));
+  assert.ok(!matchingIds('dAdAr', { selectedCity: 'Delhi' }).includes('m-f-1'));
+  assert.ok(!matchingIds('dAdAr', { selectedType: 'hospital' }).includes('m-f-1'));
+});
+
+test('address-only search includes matching user-added resources', () => {
+  const resource = {
+    id: 'user-test-address',
+    name: 'Test Community Centre',
+    city: 'Mumbai',
+    type: 'food',
+    address: 'Maple Junction, Mumbai',
+    phone: '000',
+    hours: 'By appointment',
+    services: ['Meals'],
+    languages: ['English'],
+    last_updated: '2026-01-01',
+  };
+  const options = { userResources: [resource] };
+  assert.equal(inferTypeFromQuery('Maple Junction'), null);
+  assert.deepEqual(matchingIds('Maple Junction', options), [resource.id]);
+  assert.deepEqual(matchingIds('no such location xyz', options), []);
 });
 
 function checkHours(t, hours, cases) {
