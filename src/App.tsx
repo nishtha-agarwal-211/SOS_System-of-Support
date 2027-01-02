@@ -5,6 +5,7 @@ import { StatsDashboard } from './components/StatsDashboard';
 import { CliMode } from './components/CliMode';
 import { Typewriter } from './components/Typewriter';
 import { ConsentDialog } from './components/ConsentDialog';
+import { ResetConfirmDialog } from './components/ResetConfirmDialog';
 import { ResourceSubmission } from './components/ResourceSubmission';
 import { HelpOverlay } from './components/HelpOverlay';
 import { NotificationBanner } from './components/NotificationBanner';
@@ -60,11 +61,14 @@ function App() {
   const [isCliMode, setIsCliMode] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
   const [showIntroContinue, setShowIntroContinue] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true); // Feature 6: Dark/Light toggle
 
+  const resetButtonRef = useRef<HTMLButtonElement | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   // ── Hooks ──────────────────────────────────────────────────────────────
@@ -201,14 +205,17 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
   // ── Derived languages list ─────────────────────────────────────────────
   const availableLanguages = useMemo(() => {
     const langs = new Set<string>();
-    resources.forEach(r => r.languages.forEach(l => langs.add(l)));
+    [...resources, ...userResources].forEach(r => r.languages.forEach(l => langs.add(l)));
     return ['All', ...Array.from(langs).sort()];
-  }, []);
+  }, [userResources]);
 
 
   // KEYBOARD HANDLER
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (showResetConfirm) {
+        return;
+      }
       if (showHelp) {
         if (e.key === 'Escape' || e.key === 'H') setShowHelp(false);
         e.preventDefault();
@@ -216,6 +223,15 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       }
       if (showStats) {
         if (e.key === 'Escape') setShowStats(false);
+        return;
+      }
+
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
+        if (showSubmission || hasConsented === null || !searchRef.current) return;
+        if (e.target instanceof HTMLElement &&
+            (e.target.isContentEditable || e.target.matches('input, textarea, select'))) return;
+        e.preventDefault();
+        searchRef.current.focus();
         return;
       }
 
@@ -310,7 +326,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, viewResource, showSavedOnly]);
+  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, showStats, showResetConfirm, showSubmission, hasConsented, viewResource, showSavedOnly]);
 
 
 
@@ -372,7 +388,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
               <button onClick={() => setShowSubmission(true)} className="py-1 px-2 border border-teal-600 text-teal-300 rounded text-[10px] hover:bg-teal-900/30 uppercase font-bold">
                 + Add Data
               </button>
-              <button onClick={clearAllData} className="py-1 px-2 border border-red-700 text-red-400 rounded text-[10px] hover:bg-red-900/30 uppercase font-bold">
+              <button ref={resetButtonRef} onClick={() => setShowResetConfirm(true)} className="py-1 px-2 border border-red-700 text-red-400 rounded text-[10px] hover:bg-red-900/30 uppercase font-bold">
                 Reset App
               </button>
             </div>
@@ -439,7 +455,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
         {/* Fix 8: `filter-header` prevents overflow; `filter-row` wraps on mobile */}
         <div className="filter-header flex flex-col p-4 border-b border-gray-800 bg-slate-800/30 gap-4">
           {/* Row 1: City & Search */}
-          <div className="flex justify-between items-center gap-4">
+          <div className="flex justify-between items-center gap-4" style={{ flexWrap: 'wrap' }}>
             <div className="flex items-center gap-4">
               <span className="text-gray-300 font-bold text-xs uppercase tracking-wider">Region</span>
                 <div className="flex items-center gap-1" style={{ position: 'relative', zIndex: 5 }}>
@@ -523,11 +539,15 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
                 </div>
             </div>
 
-            <div className="flex-1">
+            <div className="relative flex items-center" style={{ flex: '1 1 14rem', minWidth: 0 }} onKeyDown={e => e.stopPropagation()}>
               <input
+                ref={searchRef}
                 type="text"
+                aria-label="Search resources"
+                aria-keyshortcuts="/"
                 placeholder="Search resources..."
                 className="w-full bg-slate-900 border border-slate-700 rounded px-4 py-2 text-sm text-teal-300 focus:outline-none focus:border-teal-500 font-mono placeholder-gray-600"
+                style={{ padding: '0 2.5rem 0 0.75rem', boxSizing: 'border-box', minHeight: '2.5rem', color: 'inherit' }}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -535,6 +555,23 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
                   playTypeSound(); // Typing sound for retro feel
                 }}
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  className="absolute"
+                  style={{
+                    right: 0, width: '2.5rem', height: '2.5rem', background: 'transparent',
+                    border: 0, color: 'inherit', cursor: 'pointer', fontSize: '1.25rem',
+                  }}
+                  onClick={() => {
+                    setSearchQuery('');
+                    searchRef.current?.focus();
+                  }}
+                >
+                  &times;
+                </button>
+              )}
             </div>
           </div>
 
@@ -749,6 +786,18 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       )}
 
       {hasConsented === null && <ConsentDialog onConsent={handleConsent} />}
+      {showResetConfirm && (
+        <ResetConfirmDialog
+          onCancel={() => {
+            setShowResetConfirm(false);
+            resetButtonRef.current?.focus();
+          }}
+          onConfirm={() => {
+            setShowResetConfirm(false);
+            clearAllData();
+          }}
+        />
+      )}
     </TerminalLayout>
   );
 

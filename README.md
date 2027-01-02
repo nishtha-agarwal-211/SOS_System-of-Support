@@ -115,11 +115,15 @@ src/
 public/
 ├── sw.js                         # Service worker (cache-first offline)
 ├── manifest.json                 # PWA manifest
-└── sos.svg                       # Branded favicon
+├── sos.svg                       # Branded favicon
+└── icon-192.png, icon-512.png    # PWA install icons, rendered from sos.svg
 
 screenshots/
 ├── gui.png                       # Hub view screenshot
 └── cli.png                       # CLI mode screenshot
+
+tests/
+└── resources.test.mjs           # Resource data tests (npm test)
 ```
 
 ---
@@ -147,6 +151,11 @@ npm run dev      # → http://localhost:5173
 ```bash
 npm run build    # output → dist/
 npm run preview  # preview locally
+```
+
+**Tests:**
+```bash
+npm test         # resource data tests (tests/resources.test.mjs)
 ```
 
 ---
