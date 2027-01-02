@@ -100,10 +100,8 @@ export function useLocalStorage() {
   };
 
   const clearAllData = () => {
-    if (confirm('Delete ALL local data (Favorites, Stats, Added Resources)?')) {
-      localStorage.clear();
-      window.location.reload();
-    }
+    localStorage.clear();
+    window.location.reload();
   };
 
   const trackEvent = (metric: keyof ReturnType<typeof readStats>) => {
