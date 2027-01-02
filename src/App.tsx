@@ -209,6 +209,13 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
     return ['All', ...Array.from(langs).sort()];
   }, [userResources]);
 
+  const detailResources = useMemo(() => {
+    const combined = [...userResources, ...resources];
+    return showDemoResources
+      ? combined
+      : combined.filter(r => !r.name.startsWith('[Demo]'));
+  }, [userResources, showDemoResources]);
+
 
   // KEYBOARD HANDLER
   useEffect(() => {
@@ -775,6 +782,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       {viewResource && !isCliMode && (
         <ResourceDetail
           resource={viewResource}
+          resources={detailResources}
           isFav={favorites.includes(viewResource.id)}
           emergencyMode={emergencyMode}
           onBack={() => { setViewResource(null); setFocusArea('CONTENT'); }}
