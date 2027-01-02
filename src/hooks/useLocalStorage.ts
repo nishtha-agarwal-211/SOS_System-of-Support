@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Resource } from '../data/resources';
+import { clearStoredData, decodeBackup, encodeBackup } from './storageHelpers';
 
 // Storage can be full or blocked (private browsing), where setItem throws.
 function safeSetItem(key: string, value: string) {
@@ -79,10 +80,7 @@ export function useLocalStorage() {
       safeSetItem('crf_favorites', JSON.stringify(favorites));
       safeSetItem('crf_user_resources', JSON.stringify(userResources));
     } else {
-      localStorage.removeItem('crf_favorites');
-      localStorage.removeItem('crf_analytics');
-      localStorage.removeItem('crf_reports');
-      localStorage.removeItem('crf_user_resources');
+      clearStoredData(localStorage);
       setFavorites([]);
       setUserResources([]);
     }
@@ -129,8 +127,7 @@ export function useLocalStorage() {
         analytics: JSON.parse(localStorage.getItem('crf_analytics') || '{}'),
         reports: JSON.parse(localStorage.getItem('crf_reports') || '[]'),
       };
-      const jsonStr = JSON.stringify(data);
-      return btoa(encodeURIComponent(jsonStr));
+      return encodeBackup(data);
     } catch (e) {
       console.error('Failed to export backup:', e);
       return '';
@@ -140,16 +137,18 @@ export function useLocalStorage() {
   const importBackup = (backupStr: string): boolean => {
     try {
       if (!backupStr) return false;
-      const decoded = decodeURIComponent(atob(backupStr.trim()));
-      const data = JSON.parse(decoded);
-      if (!data || typeof data !== 'object') return false;
+      // Each field is checked below before it is used.
+      const data = decodeBackup(backupStr);
+      if (!data) return false;
 
-      if (data.hasConsented !== undefined) {
-        setHasConsented(data.hasConsented);
-        safeSetItem('crf_consent', String(data.hasConsented));
+      const consent =
+        typeof data.hasConsented === 'boolean' || data.hasConsented === null ? data.hasConsented : undefined;
+      if (consent !== undefined) {
+        setHasConsented(consent);
+        safeSetItem('crf_consent', String(consent));
       }
       // The backup's own choice wins; without one, the current choice stands.
-      const mayStore = (data.hasConsented !== undefined ? data.hasConsented : hasConsented) === true;
+      const mayStore = (consent !== undefined ? consent : hasConsented) === true;
 
       if (Array.isArray(data.favorites)) {
         setFavorites(data.favorites);
