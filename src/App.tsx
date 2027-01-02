@@ -174,10 +174,17 @@ function App() {
   };
 
   // Feature 10: Print Emergency Sheet
+  const escapeHtml = (value: unknown) =>
+    String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
   const printEmergencySheet = () => {
     const top5 = filteredResources.slice(0, 5);
     if (top5.length === 0) { showNotification('No resources to print.'); return; }
-    const html = `<!DOCTYPE html><html><head><title>SOS Emergency Sheet — ${selectedCity}</title>
+    const html = `<!DOCTYPE html><html><head><title>SOS Emergency Sheet — ${escapeHtml(selectedCity)}</title>
 <style>body{font-family:monospace;padding:24px;max-width:600px;margin:0 auto}
 h1{font-size:1.4rem;border-bottom:2px solid #000;padding-bottom:8px}
 .resource{border:1px solid #ccc;padding:12px;margin-bottom:12px;page-break-inside:avoid}
@@ -185,9 +192,9 @@ h1{font-size:1.4rem;border-bottom:2px solid #000;padding-bottom:8px}
 .detail{color:#555;font-size:0.85rem;margin-top:4px}
 footer{font-size:0.75rem;color:#999;border-top:1px solid #ccc;margin-top:20px;padding-top:8px}
 @media print{button{display:none}}</style></head><body>
-<h1>🆘 SOS Emergency Resource Sheet — ${selectedCity}</h1>
+<h1>🆘 SOS Emergency Resource Sheet — ${escapeHtml(selectedCity)}</h1>
 <p style="color:#666;font-size:0.85rem">Printed from SOS: System of Support | ${new Date().toLocaleDateString('en-IN')}</p>
-${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">${i + 1}. ${r.name}</div><div class="phone">${r.phone}</div><div class="detail">${r.address}</div><div class="detail">Hours: ${r.hours}</div><div class="detail">Services: ${r.services.slice(0, 3).join(', ')}</div></div>`).join('')}
+${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">${i + 1}. ${escapeHtml(r.name)}</div><div class="phone">${escapeHtml(r.phone)}</div><div class="detail">${escapeHtml(r.address)}</div><div class="detail">Hours: ${escapeHtml(r.hours)}</div><div class="detail">Services: ${escapeHtml(r.services.slice(0, 3).join(', '))}</div></div>`).join('')}
 <footer>Verified data as of Dec 2025. Call numbers directly — no internet needed.</footer>
 <script>window.onload = () => { window.print(); window.close(); }</script></body></html>`;
     const w = window.open('', '_blank', 'width=700,height=800');
