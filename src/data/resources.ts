@@ -732,6 +732,43 @@ export const resources: Resource[] = [
     contact_type: 'Helpline'
   },
 
+  {
+    id: 'c-s-1',
+    name: 'GCC Women’s Shelter, Tiruvottiyur',
+    city: 'Chennai',
+    type: 'shelter',
+    address: 'No. 601, Gandhi Nagar, Wimco Nagar, Tiruvottiyur, Chennai, 600019',
+    phone: '8667725385',
+    hours: 'Call to confirm',
+    services: ['Shelter for homeless women'],
+    eligibility: 'Homeless women',
+    verified_by: 'Municipal Corp',
+    languages: ['Tamil'],
+    coordinates: { x: 7, y: 9 },
+    last_updated: '2026-12-27',
+    transport_estimates: { walking: 'Varies', bus: 'Varies', car: 'Varies' },
+    contact_type: 'Coordinator',
+    micro_guide: 'Call the coordinator before going.'
+  },
+  {
+    id: 'c-n-1',
+    name: 'The Banyan',
+    city: 'Chennai',
+    type: 'ngo',
+    address: '6th Main Road, Mogappair Eri Scheme, Mogappair, Chennai, 600037',
+    phone: '+91 73387 03063',
+    hours: 'Call to confirm',
+    services: ['Crisis intervention for homeless people with mental illness'],
+    verified_by: 'NGO',
+    languages: ['Tamil', 'English'],
+    coordinates: { x: 2, y: 6 },
+    last_updated: '2026-12-27',
+    transport_estimates: { walking: 'Varies', bus: 'Varies', car: 'Varies' },
+    is_emergency: true,
+    contact_type: 'Helpline',
+    micro_guide: 'Call or text for crisis help.'
+  },
+
   // ── HYDERABAD ──────────────────────────────────────────────────────────
   {
     id: 'h-f-1',
