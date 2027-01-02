@@ -66,6 +66,7 @@ function App() {
   const [isDarkMode, setIsDarkMode] = useState(true); // Feature 6: Dark/Light toggle
 
   const searchRef = useRef<HTMLInputElement>(null);
+  const emergencyModeRef = useRef(false);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   // ── Hooks ──────────────────────────────────────────────────────────────
@@ -127,6 +128,14 @@ function App() {
   // ── Helpers ────────────────────────────────────────────────────────────
   const showNotification = (msg: string) => {
     setNotification(msg);
+  };
+
+  const toggleEmergencyMode = () => {
+    const nextMode = !emergencyModeRef.current;
+    emergencyModeRef.current = nextMode;
+    setEmergencyMode(nextMode);
+    playAlertSound();
+    if (nextMode) trackEvent('emergency');
   };
 
   useEffect(() => {
@@ -225,9 +234,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       // Global Shortcuts
       if (e.key === 'H' && e.shiftKey) { setShowHelp(true); return; }
       if (e.key === '!') {
-        setEmergencyMode(p => !p);
-        playAlertSound(); // Alert sound for emergency mode
-        trackEvent('emergency');
+        toggleEmergencyMode();
         return;
       }
       if (e.key === 'C' && e.shiftKey) { setIsCliMode(true); return; }
@@ -601,7 +608,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
             <div className="h-4 w-px bg-gray-700"></div>
 
             <div className="flex gap-2">
-              <button onClick={() => { setEmergencyMode(p => !p); if (!emergencyMode) trackEvent('emergency'); }} className={`px-3 py-1.5 rounded text-xs font-bold transition-colors ${emergencyMode ? 'bg-red-600 text-white animate-pulse' : 'bg-red-900/30 text-red-500 border border-red-900'}`}>
+              <button onClick={toggleEmergencyMode} className={`px-3 py-1.5 rounded text-xs font-bold transition-colors ${emergencyMode ? 'bg-red-600 text-white animate-pulse' : 'bg-red-900/30 text-red-500 border border-red-900'}`}>
                 {emergencyMode ? '! ACTIVE' : '! SOS'}
               </button>
               <button onClick={() => setShowMap(p => !p)} className={`px-3 py-1.5 rounded text-xs border font-bold transition-colors ${showMap ? 'bg-teal-900/30 border-teal-500 text-teal-300' : 'border-gray-600 text-gray-300 hover:border-teal-600 hover:text-teal-300'}`}>
