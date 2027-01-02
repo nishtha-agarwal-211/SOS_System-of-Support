@@ -206,7 +206,7 @@ export const ResourceDetail = ({
             <div className="text-xs text-gray-600 flex justify-between items-center mt-8 pt-4 border-t border-gray-800 opacity-50 col-span-2">
               <div className="flex items-center gap-2">
                 <span className="inline-block w-2 h-2 rounded-full bg-green-500 blink"></span>
-                <span>OFFLINE MODE: ON</span>
+                <span>LOCAL DIRECTORY</span>
               </div>
               <div>DATA: DEC 2025</div>
             </div>

@@ -5,6 +5,7 @@ import { StatsDashboard } from './components/StatsDashboard';
 import { CliMode } from './components/CliMode';
 import { Typewriter } from './components/Typewriter';
 import { ConsentDialog } from './components/ConsentDialog';
+import { ResetConfirmDialog } from './components/ResetConfirmDialog';
 import { ResourceSubmission } from './components/ResourceSubmission';
 import { HelpOverlay } from './components/HelpOverlay';
 import { NotificationBanner } from './components/NotificationBanner';
@@ -60,11 +61,13 @@ function App() {
   const [isCliMode, setIsCliMode] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
   const [showIntroContinue, setShowIntroContinue] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(true); // Feature 6: Dark/Light toggle
 
+  const resetButtonRef = useRef<HTMLButtonElement | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
@@ -195,14 +198,17 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
   // ── Derived languages list ─────────────────────────────────────────────
   const availableLanguages = useMemo(() => {
     const langs = new Set<string>();
-    resources.forEach(r => r.languages.forEach(l => langs.add(l)));
+    [...resources, ...userResources].forEach(r => r.languages.forEach(l => langs.add(l)));
     return ['All', ...Array.from(langs).sort()];
-  }, []);
+  }, [userResources]);
 
 
   // KEYBOARD HANDLER
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (showResetConfirm) {
+        return;
+      }
       // Let the submission form handle its own keys while the modal is open.
       if (showSubmission) {
         if (e.key === 'Escape') {
@@ -321,7 +327,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, showStats, showSubmission, hasConsented, viewResource, showSavedOnly]);
+  }, [view, focusArea, selectedIndex, filteredResources, selectedType, selectedCity, showHelp, showStats, showResetConfirm, showSubmission, hasConsented, viewResource, showSavedOnly]);
 
 
 
@@ -383,7 +389,7 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
               <button onClick={() => setShowSubmission(true)} className="py-1 px-2 border border-teal-600 text-teal-300 rounded text-[10px] hover:bg-teal-900/30 uppercase font-bold">
                 + Add Data
               </button>
-              <button onClick={clearAllData} className="py-1 px-2 border border-red-700 text-red-400 rounded text-[10px] hover:bg-red-900/30 uppercase font-bold">
+              <button ref={resetButtonRef} onClick={() => setShowResetConfirm(true)} className="py-1 px-2 border border-red-700 text-red-400 rounded text-[10px] hover:bg-red-900/30 uppercase font-bold">
                 Reset App
               </button>
             </div>
@@ -781,6 +787,18 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       )}
 
       {hasConsented === null && <ConsentDialog onConsent={handleConsent} />}
+      {showResetConfirm && (
+        <ResetConfirmDialog
+          onCancel={() => {
+            setShowResetConfirm(false);
+            resetButtonRef.current?.focus();
+          }}
+          onConfirm={() => {
+            setShowResetConfirm(false);
+            clearAllData();
+          }}
+        />
+      )}
     </TerminalLayout>
   );
 
