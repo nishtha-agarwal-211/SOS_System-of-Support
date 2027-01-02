@@ -7,7 +7,7 @@ export interface TransportEstimates {
 export interface Resource {
   id: string;
   name: string;
-  city: 'Mumbai' | 'Delhi' | 'Pune' | 'Bangalore' | 'Chennai' | 'Hyderabad' | 'Kolkata';
+  city: 'Mumbai' | 'Delhi' | 'Pune' | 'Bangalore' | 'Chennai' | 'Hyderabad' | 'Kolkata' | 'Jaipur';
   type: 'food' | 'shelter' | 'education' | 'hospital' | 'police' | 'phc' | 'ngo' | 'volunteer';
   address: string;
   phone: string;
@@ -42,7 +42,7 @@ export interface Resource {
   micro_guide?: string;
 }
 
-export const cities = ['Mumbai', 'Delhi', 'Pune', 'Bangalore', 'Chennai', 'Hyderabad', 'Kolkata'] as const;
+export const cities = ['Mumbai', 'Delhi', 'Pune', 'Bangalore', 'Chennai', 'Hyderabad', 'Kolkata', 'Jaipur'] as const;
 export type City = typeof cities[number];
 
 export const types = [
@@ -876,5 +876,69 @@ export const resources: Resource[] = [
     priority: 'High',
     contact_type: 'Helpline',
     micro_guide: 'Dial 100 for immediate assistance. Women’s helpline: 1091.'
+  },
+
+  // ── JAIPUR ────────────────────────────────────────────────────────────
+  {
+    id: 'j-h-1',
+    name: 'Sawai Man Singh (SMS) Hospital',
+    city: 'Jaipur',
+    type: 'hospital',
+    address: 'JLN Marg, Jaipur, 302004',
+    phone: '0141-2560291',
+    hours: '24 Hours',
+    services: ['Emergency Care', 'OPD'],
+    verified_by: 'Government',
+    languages: ['Hindi', 'English'],
+    last_updated: '2026-12-23',
+    is_emergency: true,
+    priority: 'High',
+    contact_type: 'Direct'
+  },
+  {
+    id: 'j-p-1',
+    name: 'Jaipur Police Emergency',
+    city: 'Jaipur',
+    type: 'police',
+    address: 'Police Commissionerate, Jaipur',
+    phone: '112',
+    hours: '24 Hours',
+    services: ['Emergency Response', 'Crime Reporting'],
+    verified_by: 'Police',
+    languages: ['Hindi', 'English'],
+    last_updated: '2026-12-23',
+    is_emergency: true,
+    priority: 'High',
+    contact_type: 'Helpline'
+  },
+  {
+    id: 'j-f-1',
+    name: 'Shree Annapurna Rasoi (Mansarovar)',
+    city: 'Jaipur',
+    type: 'food',
+    address: 'Sector 8, Mansarovar, Jaipur, 302020',
+    phone: '18001806127',
+    hours: '8:30 AM - 3:00 PM, 5:00 PM - 9:00 PM',
+    services: ['Subsidised Meals (₹8 per plate)'],
+    eligibility: 'Open to all',
+    verified_by: 'Government',
+    languages: ['Hindi'],
+    last_updated: '2026-12-23',
+    notes: 'Phone is the state scheme helpline.'
+  },
+  {
+    id: 'j-s-1',
+    name: 'Nagar Nigam Rain Basera (Khasa Kothi)',
+    city: 'Jaipur',
+    type: 'shelter',
+    address: 'Under Khasa Kothi Pulia, Jaipur',
+    phone: '0141-2742900',
+    hours: 'Call to confirm',
+    services: ['Night Shelter'],
+    eligibility: 'Homeless individuals',
+    verified_by: 'Municipal Corp',
+    languages: ['Hindi'],
+    last_updated: '2026-12-23',
+    notes: 'Seasonal winter shelter. Phone is the Nagar Nigam control room.'
   }
 ];
