@@ -1,9 +1,46 @@
-import { useRef } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
+
+const MUTE_KEY = 'crf_muted';
+
+const readMuted = () => {
+  try {
+    return localStorage.getItem(MUTE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+// Module-level so every useSound() instance (console and CLI mode) shares one value
+let muted = readMuted();
+const listeners = new Set<() => void>();
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+const getMuted = () => muted;
+
+const toggleMute = () => {
+  muted = !muted;
+  try {
+    localStorage.setItem(MUTE_KEY, String(muted));
+  } catch {
+    // Storage unavailable: the choice still applies until reload
+  }
+  listeners.forEach(listener => listener());
+  return muted;
+};
 
 export function useSound() {
   const audioContext = useRef<AudioContext | null>(null);
 
+  const isMuted = useSyncExternalStore(subscribe, getMuted);
+
   const playBeep = (freq = 400, type: OscillatorType = 'square', duration = 0.05) => {
+    if (muted) return;
     try {
       if (!audioContext.current) {
         audioContext.current = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
@@ -58,6 +95,8 @@ export function useSound() {
   };
 
   return {
+    isMuted,
+    toggleMute,
     playBeep,
     playSuccessSound,
     playErrorSound,

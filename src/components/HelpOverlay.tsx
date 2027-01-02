@@ -107,6 +107,7 @@ export const HelpOverlay = () => (
                         ['F', 'Favorite Resource'],
                         ['!', 'Emergency Mode'],
                         ['Shift+C', 'CLI Mode'],
+                        ['Shift+M', 'Mute / Unmute'],
                     ].map(([key, desc]) => (
                         <div
                             key={key}
