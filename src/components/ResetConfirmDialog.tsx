@@ -8,35 +8,44 @@ interface ResetConfirmDialogProps {
 export const ResetConfirmDialog = ({ onConfirm, onCancel }: ResetConfirmDialogProps) => {
     const cancelRef = useRef<HTMLButtonElement | null>(null);
     const confirmRef = useRef<HTMLButtonElement | null>(null);
-    const onCancelRef = useRef(onCancel);
 
     useEffect(() => {
-        onCancelRef.current = onCancel;
-    }, [onCancel]);
+        cancelRef.current?.focus();
 
-    useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 event.preventDefault();
-                onCancelRef.current();
+                onCancel();
                 return;
             }
+
             if (event.key === 'Tab') {
                 const focusable = [cancelRef.current, confirmRef.current].filter(
                     (el): el is HTMLButtonElement => el !== null
                 );
+
                 if (focusable.length === 0) return;
-                const currentIndex = focusable.indexOf(document.activeElement as HTMLButtonElement);
+
+                const currentIndex = focusable.indexOf(
+                    document.activeElement as HTMLButtonElement
+                );
+
                 event.preventDefault();
+
                 const nextIndex = event.shiftKey
                     ? (currentIndex <= 0 ? focusable.length - 1 : currentIndex - 1)
-                    : (currentIndex === -1 || currentIndex === focusable.length - 1 ? 0 : currentIndex + 1);
+                    : (currentIndex === -1 || currentIndex === focusable.length - 1
+                        ? 0
+                        : currentIndex + 1);
+
                 focusable[nextIndex].focus();
             }
         };
+
         window.addEventListener('keydown', handleKeyDown);
+
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
+    }, [onCancel]);
 
     return (
         <div
@@ -52,7 +61,9 @@ export const ResetConfirmDialog = ({ onConfirm, onCancel }: ResetConfirmDialogPr
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '24px',
+                padding: '16px',
+                overflowY: 'auto',
+                boxSizing: 'border-box',
                 zIndex: 70,
             }}
         >
@@ -63,12 +74,25 @@ export const ResetConfirmDialog = ({ onConfirm, onCancel }: ResetConfirmDialogPr
                     backgroundColor: '#000',
                     maxWidth: '30rem',
                     width: '100%',
+                    maxHeight: 'calc(100dvh - 32px)',
+                    overflowY: 'auto',
+                    boxSizing: 'border-box',
                     padding: '24px',
                     boxShadow: '0 25px 50px rgba(0,0,0,0.8)',
                     position: 'relative',
+                    flexShrink: 0,
                 }}
             >
-                <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '4px', backgroundColor: '#991b1b' }} />
+                <div
+                    style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        height: '4px',
+                        backgroundColor: '#991b1b',
+                    }}
+                />
 
                 <h2
                     id="reset-confirm-title"
@@ -86,24 +110,45 @@ export const ResetConfirmDialog = ({ onConfirm, onCancel }: ResetConfirmDialogPr
 
                 <div
                     id="reset-confirm-description"
-                    style={{ color: '#d1d5db', fontFamily: 'monospace', fontSize: '0.875rem', marginBottom: '24px' }}
+                    style={{
+                        color: '#d1d5db',
+                        fontFamily: 'monospace',
+                        fontSize: '0.875rem',
+                        marginBottom: '24px',
+                    }}
                 >
                     <p style={{ marginBottom: '12px' }}>
-                        Delete <strong style={{ color: '#fff' }}>ALL</strong> local data (Favorites, Stats, and Added Resources)?
+                        Delete <strong style={{ color: '#fff' }}>ALL</strong> local data
+                        (Favorites, Stats, and Added Resources)?
                     </p>
-                    <p style={{ color: '#9ca3af', fontSize: '0.75rem', borderLeft: '2px solid #7f1d1d', paddingLeft: '12px' }}>
-                        This clears localStorage on this device and reloads the app. It cannot be undone.
+
+                    <p
+                        style={{
+                            color: '#9ca3af',
+                            fontSize: '0.75rem',
+                            borderLeft: '2px solid #7f1d1d',
+                            paddingLeft: '12px',
+                        }}
+                    >
+                        This clears localStorage on this device and reloads the app.
+                        It cannot be undone.
                     </p>
                 </div>
 
-                <div style={{ display: 'flex', gap: '12px' }}>
+                <div
+                    style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '12px',
+                    }}
+                >
                     <button
                         ref={cancelRef}
                         type="button"
-                        autoFocus
                         onClick={onCancel}
                         style={{
-                            flex: 1,
+                            flex: '1 1 120px',
+                            minHeight: '44px',
                             padding: '10px 16px',
                             fontSize: '0.875rem',
                             color: '#d1d5db',
@@ -116,12 +161,14 @@ export const ResetConfirmDialog = ({ onConfirm, onCancel }: ResetConfirmDialogPr
                     >
                         [ Cancel ]
                     </button>
+
                     <button
                         ref={confirmRef}
                         type="button"
                         onClick={onConfirm}
                         style={{
-                            flex: 1,
+                            flex: '1 1 120px',
+                            minHeight: '44px',
                             backgroundColor: 'rgba(127, 29, 29, 0.35)',
                             border: '1px solid #dc2626',
                             color: '#fca5a5',
