@@ -1,5 +1,16 @@
-import React, { type ReactNode } from 'react';
+import React, { type ReactNode, useSyncExternalStore } from 'react';
 import './TerminalLayout.css';
+
+function subscribeToConnectivity(notify: () => void) {
+    window.addEventListener('online', notify);
+    window.addEventListener('offline', notify);
+    return () => {
+        window.removeEventListener('online', notify);
+        window.removeEventListener('offline', notify);
+    };
+}
+
+const readOnline = () => navigator.onLine;
 
 interface TerminalLayoutProps {
     children: ReactNode;
@@ -14,6 +25,8 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
     showBorder = true,
     emergencyFooter
 }) => {
+    const online = useSyncExternalStore(subscribeToConnectivity, readOnline);
+
     return (
         <div className="terminal-wrapper crt-container">
             <div className="crt-overlay"></div>
@@ -24,6 +37,9 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
                         <span className="blink">■</span>
                         <h1 className="terminal-title">{header}</h1>
                         <span className="blink">■</span>
+                        <span role="status" className="network-status">
+                            {online ? '' : 'OFFLINE'}
+                        </span>
                     </header>
                 )}
 
@@ -33,7 +49,7 @@ export const TerminalLayout: React.FC<TerminalLayoutProps> = ({
 
                 {showBorder && (
                     <footer className="terminal-footer">
-                        <span>OFFLINE MODE</span>
+                        <span>LOCAL DIRECTORY</span>
                         <span>v1.0.0</span>
                     </footer>
                 )}
