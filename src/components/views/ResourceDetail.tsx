@@ -1,10 +1,12 @@
+import { useMemo } from 'react';
 import { AsciiMap } from '../AsciiMap';
-import { resources } from '../../data/resources';
+import { resources as defaultResources } from '../../data/resources';
 import type { Resource } from '../../data/resources';
 import { isOpenNow, getFreshnessIndicator } from '../../hooks/useResourceFilter';
 
 interface ResourceDetailProps {
   resource: Resource;
+  resources?: Resource[];
   isFav: boolean;
   emergencyMode: boolean;
   onBack: () => void;
@@ -25,9 +27,14 @@ const EmergencyBanner = () => (
 );
 
 export const ResourceDetail = ({
-  resource, isFav, emergencyMode, onBack, onToggleFavorite, onShare, onReport, showNotification,
+  resource, resources = defaultResources, isFav, emergencyMode, onBack, onToggleFavorite, onShare, onReport, showNotification,
 }: ResourceDetailProps) => {
   const isOpen = isOpenNow(resource.hours);
+
+  const cityResources = useMemo(() => {
+    const inCity = resources.filter(r => r.city === resource.city);
+    return inCity.some(r => r.id === resource.id) ? inCity : [resource, ...inCity];
+  }, [resources, resource]);
 
   const handleVolunteerSignup = () => {
     const msg = `Hi! I would like to volunteer for the "${resource.volunteer_info?.role}" position at ${resource.name}.\n\nMy name: _____\nContact: _____\n\nReaching out via: ${resource.volunteer_info?.contact}`;
@@ -126,7 +133,7 @@ export const ResourceDetail = ({
               <div className="card bg-slate-900/50 p-4 border-gray-800">
                 <h3 className="text-xs font-bold text-gray-500 uppercase mb-3 text-center">Location &amp; Contact</h3>
                 <div className="mb-4">
-                  <AsciiMap resources={resources} selectedId={resource.id} userLocation={{ x: 5, y: 5 }} />
+                  <AsciiMap resources={cityResources} selectedId={resource.id} userLocation={{ x: 5, y: 5 }} />
                 </div>
                 <div className="text-base text-gray-200 mb-2 text-center">{resource.address}</div>
                 <div className="text-xl text-teal-400 font-mono mb-2 text-center">{resource.phone}</div>
