@@ -27,7 +27,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "tsc --outDir node_modules/.tmp/test-dist --module commonjs --moduleResolution node --target es2022 --rootDir src --skipLibCheck src/data/resources.ts src/hooks/useResourceFilter.ts src/components/clipboardBackup.ts && node --test"
+    "test": "tsc --outDir node_modules/.tmp/test-dist --module commonjs --moduleResolution node --target es2022 --rootDir src --skipLibCheck src/data/resources.ts src/hooks/useResourceFilter.ts src/components/clipboardBackup.ts src/utils/parseStoredArray.ts && node --test"
   },
   "dependencies": {
     "react": "^19.3.1",

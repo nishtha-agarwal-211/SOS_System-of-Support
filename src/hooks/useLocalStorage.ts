@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Resource } from '../data/resources';
+import { parseStoredArray } from '../utils/parseStoredArray';
 
 // Storage can be full or blocked (private browsing), where setItem throws.
 function safeSetItem(key: string, value: string) {
@@ -42,33 +43,15 @@ export function useLocalStorage() {
   });
 
   const [favorites, setFavorites] = useState<string[]>(() => {
-    const consent = localStorage.getItem('crf_consent');
-    if (consent === 'true') {
-      const saved = localStorage.getItem('crf_favorites');
-      if (saved) {
-        try {
-          return JSON.parse(saved);
-        } catch {
-          return [];
-        }
-      }
-    }
-    return [];
+    return localStorage.getItem('crf_consent') === 'true'
+      ? parseStoredArray<string>(localStorage.getItem('crf_favorites'))
+      : [];
   });
 
   const [userResources, setUserResources] = useState<Resource[]>(() => {
-    const consent = localStorage.getItem('crf_consent');
-    if (consent === 'true') {
-      const savedResources = localStorage.getItem('crf_user_resources');
-      if (savedResources) {
-        try {
-          return JSON.parse(savedResources);
-        } catch {
-          return [];
-        }
-      }
-    }
-    return [];
+    return localStorage.getItem('crf_consent') === 'true'
+      ? parseStoredArray<Resource>(localStorage.getItem('crf_user_resources'))
+      : [];
   });
 
   const handleConsent = (allow: boolean) => {
