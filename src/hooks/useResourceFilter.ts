@@ -129,8 +129,10 @@ export function useResourceFilter(options: FilterOptions) {
       matches = matches.filter(r => !r.name.startsWith('[Demo]'));
     }
 
-    // Filter by City
-    matches = matches.filter(r => r.city === selectedCity);
+    // Saved items span all cities; regular resource lists stay city-specific.
+    if (!showSavedOnly) {
+      matches = matches.filter(r => r.city === selectedCity);
+    }
 
     // Service-Request Mode: infer type from natural language query
     const inferredType = searchQuery ? inferTypeFromQuery(searchQuery) : null;
