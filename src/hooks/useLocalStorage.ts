@@ -122,12 +122,20 @@ export function useLocalStorage() {
 
   const exportBackup = (): string => {
     try {
+      const savedAnalytics = readStoredValue('crf_analytics');
+      const analytics =
+        savedAnalytics && typeof savedAnalytics === 'object' && !Array.isArray(savedAnalytics)
+          ? savedAnalytics
+          : {};
+      const savedReports = readStoredValue('crf_reports');
+      const reports = Array.isArray(savedReports) ? savedReports : [];
+
       const data = {
         favorites,
         userResources,
         hasConsented,
-        analytics: JSON.parse(localStorage.getItem('crf_analytics') || '{}'),
-        reports: JSON.parse(localStorage.getItem('crf_reports') || '[]'),
+        analytics,
+        reports,
       };
       const jsonStr = JSON.stringify(data);
       return btoa(encodeURIComponent(jsonStr));
