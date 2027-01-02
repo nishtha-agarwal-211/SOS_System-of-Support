@@ -146,6 +146,7 @@ export function filterResources(options: FilterOptions, catalog: readonly Resour
     const q = searchQuery.toLowerCase();
     matches = matches.filter(r =>
       r.name.toLowerCase().includes(q) ||
+      r.address.toLowerCase().includes(q) ||
       r.services.join(' ').toLowerCase().includes(q) ||
       r.type.toLowerCase().includes(q)
     );
@@ -220,7 +221,11 @@ export function useResourceFilter(options: FilterOptions) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedIndex(0);
-  }, [filteredResources.length]);
+  }, [
+    selectedCity, selectedType, searchQuery, emergencyMode,
+    filterOpenNow, filterLanguage, showSavedOnly, showDemoResources,
+    transportMode, filteredResources.length,
+  ]);
 
   return { filteredResources, selectedIndex, setSelectedIndex };
 }
