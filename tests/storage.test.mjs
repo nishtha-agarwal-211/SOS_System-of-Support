@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
-const { clearStoredData, decodeBackup, encodeBackup } = require('../node_modules/.tmp/test-dist-hooks/storageHelpers.js');
+const { clearStoredData, decodeBackup, encodeBackup } = require('../node_modules/.tmp/test-dist/hooks/storageHelpers.js');
 
 const base64 = (text) => btoa(encodeURIComponent(text));
 
