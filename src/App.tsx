@@ -216,6 +216,14 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
       if (showResetConfirm) {
         return;
       }
+      // Let the submission form handle its own keys while the modal is open.
+      if (showSubmission) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setShowSubmission(false);
+        }
+        return;
+      }
       if (showHelp) {
         if (e.key === 'Escape' || e.key === 'H') setShowHelp(false);
         e.preventDefault();
