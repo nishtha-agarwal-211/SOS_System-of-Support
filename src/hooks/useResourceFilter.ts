@@ -161,7 +161,8 @@ export function filterResources(options: FilterOptions, catalog: readonly Resour
       matches = matches.filter(r =>
         r.name.toLowerCase().includes(q) ||
         r.address.toLowerCase().includes(q) ||
-        r.services.join(' ').toLowerCase().includes(q)
+        r.services.join(' ').toLowerCase().includes(q) ||
+        r.type.toLowerCase().includes(q)
       );
     }
   }
