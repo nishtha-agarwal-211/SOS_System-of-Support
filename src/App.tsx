@@ -198,9 +198,9 @@ ${top5.map((r: Resource, i: number) => `<div class="resource"><div class="name">
   // ── Derived languages list ─────────────────────────────────────────────
   const availableLanguages = useMemo(() => {
     const langs = new Set<string>();
-    resources.forEach(r => r.languages.forEach(l => langs.add(l)));
+    [...resources, ...userResources].forEach(r => r.languages.forEach(l => langs.add(l)));
     return ['All', ...Array.from(langs).sort()];
-  }, []);
+  }, [userResources]);
 
 
   // KEYBOARD HANDLER
