@@ -115,7 +115,8 @@ src/
 public/
 ├── sw.js                         # Service worker (cache-first offline)
 ├── manifest.json                 # PWA manifest
-└── sos.svg                       # Branded favicon
+├── sos.svg                       # Branded favicon
+└── icon-192.png, icon-512.png    # PWA install icons, rendered from sos.svg
 
 screenshots/
 ├── gui.png                       # Hub view screenshot
